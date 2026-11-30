@@ -31,73 +31,72 @@
   h1{margin:2px 0 0;font-size:clamp(24px,6.5vw,38px);font-weight:800;letter-spacing:-.02em;
      background:linear-gradient(90deg,#fff,var(--p1) 55%,var(--p2));
      -webkit-background-clip:text;background-clip:text;color:transparent;}
-
   .hidden{display:none!important;}
 
   /* ---- PIN gate ---- */
   #gate{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;max-width:380px;margin:0 auto;width:100%;text-align:center;}
   #gate .lead{color:var(--muted);font-size:15px;line-height:1.5;max-width:300px;}
-  .pinbox{width:100%;display:flex;flex-direction:column;gap:12px;background:linear-gradient(180deg,var(--card),var(--card2));
-          border:1px solid var(--line);border-radius:22px;padding:20px;}
+  .pinbox{width:100%;display:flex;flex-direction:column;gap:12px;background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:22px;padding:20px;}
   .pinbox label{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700;text-align:left;}
-  #pinInput{width:100%;background:rgba(0,0,0,.3);border:1px solid var(--line);color:#fff;font:inherit;
-            font-weight:800;font-size:28px;letter-spacing:.3em;text-align:center;border-radius:14px;padding:14px 10px;outline:none;}
+  #pinInput{width:100%;background:rgba(0,0,0,.3);border:1px solid var(--line);color:#fff;font:inherit;font-weight:800;font-size:28px;letter-spacing:.3em;text-align:center;border-radius:14px;padding:14px 10px;outline:none;}
   #pinInput:focus{border-color:var(--p1);box-shadow:0 0 0 3px rgba(255,93,143,.25);}
-  .gobtn{appearance:none;border:0;cursor:pointer;font:inherit;font-weight:800;font-size:18px;color:#160a1c;
-         background:linear-gradient(180deg,#ffd36e,var(--p1));border-radius:14px;padding:15px;box-shadow:0 10px 30px rgba(255,93,143,.4);}
+  .gobtn{appearance:none;border:0;cursor:pointer;font:inherit;font-weight:800;font-size:18px;color:#160a1c;background:linear-gradient(180deg,#ffd36e,var(--p1));border-radius:14px;padding:15px;box-shadow:0 10px 30px rgba(255,93,143,.4);}
   .gobtn:active{transform:translateY(2px);}
-  .ghost{appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--text);
-         font:inherit;font-weight:700;font-size:14px;border-radius:999px;padding:10px 18px;cursor:pointer;}
+  .ghost{appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--text);font:inherit;font-weight:700;font-size:14px;border-radius:999px;padding:10px 18px;cursor:pointer;}
   #recent{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;}
   .err{color:#ff8b8b;font-size:13px;min-height:1em;font-weight:600;}
   .note{color:var(--muted);font-size:12px;opacity:.8;}
 
   /* ---- session bar ---- */
   .sessbar{display:flex;align-items:center;justify-content:center;gap:10px;margin:8px auto 2px;font-size:13px;color:var(--muted);flex-wrap:wrap;}
-  .sesspin{font-weight:800;color:var(--text);letter-spacing:.08em;background:rgba(255,255,255,.07);
-           border:1px solid var(--line);border-radius:999px;padding:4px 12px;}
+  .sesspin{font-weight:800;color:var(--text);letter-spacing:.08em;background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:999px;padding:4px 12px;}
   .linkbtn{background:none;border:0;color:var(--p2);font:inherit;font-weight:700;cursor:pointer;text-decoration:underline;padding:2px 4px;}
 
-  /* mode toggle */
-  .modes{display:flex;gap:6px;background:rgba(0,0,0,.25);border:1px solid var(--line);
-         border-radius:999px;padding:5px;max-width:360px;margin:10px auto 4px;width:100%;}
-  .modes button{flex:1;appearance:none;border:0;cursor:pointer;font:inherit;font-weight:800;
-         font-size:15px;color:var(--muted);background:transparent;border-radius:999px;padding:11px 8px;
-         transition:color .15s,background .25s,box-shadow .25s;letter-spacing:.02em;}
-  .modes button.active{color:#160a1c;background:linear-gradient(180deg,#ffd36e,var(--p1));
-         box-shadow:0 6px 18px rgba(255,93,143,.4);}
+  .modes{display:flex;gap:6px;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:999px;padding:5px;max-width:360px;margin:10px auto 4px;width:100%;}
+  .modes button{flex:1;appearance:none;border:0;cursor:pointer;font:inherit;font-weight:800;font-size:15px;color:var(--muted);background:transparent;border-radius:999px;padding:11px 8px;transition:color .15s,background .25s,box-shadow .25s;letter-spacing:.02em;}
+  .modes button.active{color:#160a1c;background:linear-gradient(180deg,#ffd36e,var(--p1));box-shadow:0 6px 18px rgba(255,93,143,.4);}
 
-  main{flex:1;display:flex;flex-direction:column;justify-content:center;width:100%;max-width:620px;margin:0 auto;}
+  main{flex:1;display:flex;flex-direction:column;justify-content:center;width:100%;max-width:640px;margin:0 auto;}
   .grid{display:grid;gap:12px;}
   .grid.ffa{grid-template-columns:1fr 1fr;}
   .grid.teams{grid-template-columns:1fr;}
-  .card{position:relative;background:linear-gradient(180deg,var(--card),var(--card2));
-        border:1px solid var(--line);border-radius:22px;padding:16px 14px 14px;
-        display:flex;flex-direction:column;align-items:center;gap:8px;overflow:hidden;}
+  .card{position:relative;background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:22px;padding:14px 12px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;overflow:hidden;}
   .card::before{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:var(--accent);opacity:.95;}
-  .card .nm{width:100%;text-align:center;background:transparent;border:0;color:var(--text);
-        font:inherit;font-weight:800;font-size:16px;letter-spacing:.01em;outline:none;padding:4px 2px;border-radius:8px;}
+  .card .nm{width:100%;text-align:center;background:transparent;border:0;color:var(--text);font:inherit;font-weight:800;font-size:16px;letter-spacing:.01em;outline:none;padding:3px 2px;border-radius:8px;}
   .card .nm:focus{background:rgba(255,255,255,.06);}
-  .sc{font-variant-numeric:tabular-nums;font-weight:800;line-height:.95;letter-spacing:-.03em;color:#fff;
-      text-shadow:0 0 30px color-mix(in srgb,var(--accent) 55%,transparent);transition:transform .13s cubic-bezier(.22,1.4,.4,1);}
+  .sc{font-variant-numeric:tabular-nums;font-weight:800;line-height:.95;letter-spacing:-.03em;color:#fff;text-shadow:0 0 30px color-mix(in srgb,var(--accent) 55%,transparent);transition:transform .13s cubic-bezier(.22,1.4,.4,1);}
   .sc.bump{transform:scale(1.12);}
   .btns{display:flex;gap:10px;width:100%;}
-  .btns button{flex:1;appearance:none;border:0;cursor:pointer;font:inherit;font-weight:800;border-radius:14px;
-      padding:12px 0;touch-action:manipulation;user-select:none;transition:transform .07s ease,filter .2s;}
-  .btns .plus{color:#160a1c;background:var(--accent);font-size:24px;}
-  .btns .minus{color:var(--text);background:rgba(255,255,255,.08);border:1px solid var(--line);font-size:24px;}
+  .btns button{flex:1;appearance:none;border:0;cursor:pointer;font:inherit;font-weight:800;border-radius:14px;padding:11px 0;touch-action:manipulation;user-select:none;transition:transform .07s ease,filter .2s;}
+  .btns .plus{color:#160a1c;background:var(--accent);font-size:23px;}
+  .btns .minus{color:var(--text);background:rgba(255,255,255,.08);border:1px solid var(--line);font-size:23px;}
   .btns button:active{transform:translateY(2px) scale(.98);}
-  .grid.ffa .sc{font-size:clamp(46px,16vw,78px);}
-  .grid.teams .card{padding:22px 18px 18px;gap:12px;}
+
+  /* mini counters: queens + tens — stacked rows, stepper pinned right */
+  .mini{display:flex;flex-direction:column;gap:6px;width:100%;margin-top:2px;}
+  .ms{display:flex;align-items:center;gap:7px;width:100%;background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:12px;padding:5px 8px;}
+  .ms .emoji{font-size:16px;line-height:1;}
+  .ms .mlbl{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.01em;}
+  .ms .grp{margin-left:auto;display:flex;align-items:center;gap:6px;}
+  .ms .mv{font-variant-numeric:tabular-nums;font-weight:800;font-size:16px;min-width:18px;text-align:center;}
+  .ms button{appearance:none;border:0;background:rgba(255,255,255,.1);color:var(--text);font:inherit;font-weight:800;font-size:16px;width:28px;height:28px;border-radius:8px;cursor:pointer;line-height:1;}
+  .ms button:active{transform:scale(.9);}
+
+  .grid.ffa .sc{font-size:clamp(40px,14vw,66px);}
+  .grid.teams .card{padding:18px 16px 16px;gap:10px;}
   .grid.teams .nm{font-size:19px;}
-  .grid.teams .sc{font-size:clamp(70px,24vw,130px);}
-  .grid.teams .btns button{padding:16px 0;font-size:28px;}
+  .grid.teams .sc{font-size:clamp(62px,22vw,120px);}
+  .grid.teams .btns button{padding:14px 0;font-size:26px;}
+  .grid.teams .mini{flex-direction:row;}
+  .grid.teams .ms{padding:8px 12px;}
+  .grid.teams .ms .emoji,.grid.teams .ms .mv,.grid.teams .ms .mlbl{font-size:18px;}
+  .grid.teams .ms button{width:34px;height:34px;font-size:18px;}
   @media(min-width:560px){.grid.teams{grid-template-columns:1fr 1fr;}}
 
-  footer{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:16px;flex-wrap:wrap;}
-  .reset{appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--text);
-         font:inherit;font-weight:700;font-size:14px;border-radius:999px;padding:10px 20px;cursor:pointer;}
-  .reset:active{transform:translateY(1px);}
+  footer{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:16px;flex-wrap:wrap;}
+  .reset,.export{appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--text);font:inherit;font-weight:700;font-size:14px;border-radius:999px;padding:10px 18px;cursor:pointer;}
+  .export{background:linear-gradient(180deg,#ffd36e,var(--p1));color:#160a1c;border:0;}
+  .reset:active,.export:active{transform:translateY(1px);}
   .status{font-size:12px;color:var(--muted);}
   .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#5ee6a0;margin-right:6px;vertical-align:middle;box-shadow:0 0 8px #5ee6a0;}
   .dot.off{background:#ff6b6b;box-shadow:0 0 8px #ff6b6b;}
@@ -111,7 +110,6 @@
     <h1>Leekha Scoreboard</h1>
   </header>
 
-  <!-- PIN GATE -->
   <section id="gate">
     <div class="lead">Enter a PIN to open your scoreboard. Anyone with the same PIN shares it live. Pick any PIN for a fresh game.</div>
     <div class="pinbox">
@@ -124,97 +122,78 @@
     <div class="note">Letters, numbers, - and _ · up to 24 characters</div>
   </section>
 
-  <!-- APP -->
   <section id="app" class="hidden" style="display:flex;flex-direction:column;flex:1;">
     <div class="sessbar">
       Session <span class="sesspin" id="sessPin"></span>
       <button class="linkbtn" id="copyLink">copy link</button>
       <button class="linkbtn" id="switchBtn">switch</button>
     </div>
-
     <div class="modes" role="tablist">
       <button id="m-ffa" data-mode="ffa">1v1v1v1</button>
       <button id="m-teams" data-mode="teams">2v2</button>
     </div>
-
     <main><div class="grid" id="grid"></div></main>
-
     <footer>
-      <button class="reset" id="reset">Reset scores</button>
+      <button class="export" id="export">📸 Save result</button>
+      <button class="reset" id="reset">Reset</button>
       <span class="status"><span class="dot" id="dot"></span><span id="statusTxt">connecting…</span></span>
     </footer>
-    <div class="tagline">shared live — everyone with this PIN sees the same scores</div>
+    <div class="tagline">👑 = queens · 🔟 = tens · shared live with this PIN</div>
   </section>
 
 <script>
   const API = "/api/score";
   const PIN_RE = /^[A-Za-z0-9_-]{1,24}$/;
-  const LS_LAST = "leekha.lastPin";
-  const LS_RECENT = "leekha.recentPins";
-
-  const $ = (id)=>document.getElementById(id);
+  const LS_LAST="leekha.lastPin", LS_RECENT="leekha.recentPins";
+  const $=(id)=>document.getElementById(id);
   const gate=$("gate"), app=$("app"), grid=$("grid"), dot=$("dot"), statusTxt=$("statusTxt");
-  const ACCENT = { ffa:["--p1","--p2","--p3","--p4"], teams:["--t1","--t2"] };
+  const ACCENT={ ffa:["#ff5d8f","#8b5cf6","#34d399","#fbbf24"], teams:["#ff5d8f","#38bdf8"] };
 
-  let pin = null;
-  let state = null;
-  let posting = false;
-  let timer = null;
+  let pin=null, state=null, posting=false, timer=null;
 
-  /* ---------- storage helpers ---------- */
   function getRecent(){ try{ return JSON.parse(localStorage.getItem(LS_RECENT)||"[]"); }catch{ return []; } }
-  function pushRecent(p){
-    try{
-      let r = getRecent().filter(x=>x!==p); r.unshift(p); r=r.slice(0,5);
-      localStorage.setItem(LS_RECENT, JSON.stringify(r));
-      localStorage.setItem(LS_LAST, p);
-    }catch{}
-  }
-  function renderRecent(){
-    const r = getRecent();
-    const wrap=$("recentWrap"), box=$("recent");
-    if(!r.length){ wrap.classList.add("hidden"); return; }
-    wrap.classList.remove("hidden"); box.innerHTML="";
-    r.forEach(p=>{ const b=document.createElement("button"); b.className="ghost"; b.textContent=p;
-      b.onclick=()=>{ $("pinInput").value=p; openSession(p); }; box.appendChild(b); });
-  }
+  function pushRecent(p){ try{ let r=getRecent().filter(x=>x!==p); r.unshift(p); r=r.slice(0,5); localStorage.setItem(LS_RECENT,JSON.stringify(r)); localStorage.setItem(LS_LAST,p);}catch{} }
+  function renderRecent(){ const r=getRecent(),wrap=$("recentWrap"),box=$("recent"); if(!r.length){wrap.classList.add("hidden");return;} wrap.classList.remove("hidden"); box.innerHTML=""; r.forEach(p=>{const b=document.createElement("button");b.className="ghost";b.textContent=p;b.onclick=()=>{$("pinInput").value=p;openSession(p);};box.appendChild(b);}); }
 
-  /* ---------- API ---------- */
   async function api(body){
-    const opt = body
-      ? {method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({pin, ...body})}
-      : {cache:"no-store"};
+    const opt = body ? {method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({pin,...body})} : {cache:"no-store"};
     const url = body ? API : `${API}?pin=${encodeURIComponent(pin)}`;
-    const res = await fetch(url, opt);
-    if(!res.ok) throw new Error(res.status);
-    return res.json();
+    const res = await fetch(url,opt); if(!res.ok) throw new Error(res.status); return res.json();
   }
-  function online(ok,msg){ dot.classList.toggle("off",!ok); statusTxt.textContent = msg || (ok?"live":"offline — retrying"); }
-  function entries(){ return state.mode==="teams" ? state.teams : state.players; }
-
-  /* ---------- rendering ---------- */
+  function online(ok,msg){ dot.classList.toggle("off",!ok); statusTxt.textContent=msg||(ok?"live":"offline — retrying"); }
+  function entries(){ return state.mode==="teams"?state.teams:state.players; }
+  function target(){ return state.mode==="teams"?"team":"player"; }
   function escapeHtml(s){ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
   function build(){
-    const mode = state.mode;
-    grid.className = "grid " + mode;
-    grid.innerHTML = "";
-    $("m-ffa").classList.toggle("active", mode==="ffa");
-    $("m-teams").classList.toggle("active", mode==="teams");
+    const mode=state.mode;
+    grid.className="grid "+mode; grid.innerHTML="";
+    $("m-ffa").classList.toggle("active",mode==="ffa");
+    $("m-teams").classList.toggle("active",mode==="teams");
     entries().forEach((e,idx)=>{
       const card=document.createElement("div"); card.className="card";
-      card.style.setProperty("--accent", `var(${ACCENT[mode][idx]})`);
-      card.innerHTML = `
+      card.style.setProperty("--accent",ACCENT[mode][idx]);
+      card.innerHTML=`
         <input class="nm" maxlength="24" value="${escapeHtml(e.name)}" aria-label="name" />
         <div class="sc">${e.score}</div>
         <div class="btns">
           <button class="minus" aria-label="minus one">–</button>
           <button class="plus" aria-label="plus one">+</button>
+        </div>
+        <div class="mini">
+          <div class="ms" data-field="queens"><span class="emoji">👑</span><span class="mlbl">Queens</span><span class="grp"><button class="mdown">–</button><span class="mv">${e.queens}</span><button class="mup">+</button></span></div>
+          <div class="ms" data-field="tens"><span class="emoji">🔟</span><span class="mlbl">Tens</span><span class="grp"><button class="mdown">–</button><span class="mv">${e.tens}</span><button class="mup">+</button></span></div>
         </div>`;
       const nm=card.querySelector(".nm"), sc=card.querySelector(".sc");
-      nm.addEventListener("change", ()=> rename(idx, nm.value));
-      nm.addEventListener("blur", ()=> rename(idx, nm.value));
-      card.querySelector(".plus").addEventListener("click", ()=> bump(idx,+1,sc));
-      card.querySelector(".minus").addEventListener("click", ()=> bump(idx,-1,sc));
+      nm.addEventListener("change",()=>rename(idx,nm.value));
+      nm.addEventListener("blur",()=>rename(idx,nm.value));
+      card.querySelector(".plus").addEventListener("click",()=>bump(idx,"score",+1,sc));
+      card.querySelector(".minus").addEventListener("click",()=>bump(idx,"score",-1,sc));
+      card.querySelectorAll(".ms").forEach(ms=>{
+        const field=ms.dataset.field, mv=ms.querySelector(".mv");
+        ms.querySelector(".mup").addEventListener("click",()=>bump(idx,field,+1,mv));
+        ms.querySelector(".mdown").addEventListener("click",()=>bump(idx,field,-1,mv));
+      });
       grid.appendChild(card);
     });
   }
@@ -222,96 +201,187 @@
     const cards=grid.querySelectorAll(".card");
     entries().forEach((e,idx)=>{
       const card=cards[idx]; if(!card) return;
-      const sc=card.querySelector(".sc");
-      if(sc.textContent!==String(e.score)) sc.textContent=e.score;
-      const nm=card.querySelector(".nm");
-      if(document.activeElement!==nm && nm.value!==e.name) nm.value=e.name;
+      const sc=card.querySelector(".sc"); if(sc.textContent!==String(e.score)) sc.textContent=e.score;
+      const mq=card.querySelector('.ms[data-field="queens"] .mv'); if(mq&&mq.textContent!==String(e.queens)) mq.textContent=e.queens;
+      const mt=card.querySelector('.ms[data-field="tens"] .mv'); if(mt&&mt.textContent!==String(e.tens)) mt.textContent=e.tens;
+      const nm=card.querySelector(".nm"); if(document.activeElement!==nm && nm.value!==e.name) nm.value=e.name;
     });
   }
-  function apply(ns, rebuild){
-    const modeChanged = !state || state.mode!==ns.mode;
-    state = {mode:ns.mode, players:ns.players, teams:ns.teams};
-    if(rebuild || modeChanged || grid.children.length!==entries().length) build(); else refresh();
+  function apply(ns,rebuild){
+    const modeChanged=!state||state.mode!==ns.mode;
+    state={pin:ns.pin||pin,mode:ns.mode,players:ns.players,teams:ns.teams};
+    if(rebuild||modeChanged||grid.children.length!==entries().length) build(); else refresh();
   }
 
-  /* ---------- actions ---------- */
-  async function bump(idx,delta,scEl){
-    if(scEl){ const cur=parseInt(scEl.textContent,10)||0; scEl.textContent=cur+delta;
-      scEl.classList.remove("bump"); void scEl.offsetWidth; scEl.classList.add("bump"); }
-    if(navigator.vibrate) navigator.vibrate(10);
-    try{ posting=true; const t=state.mode==="teams"?"team":"player";
-      apply(await api({op:"inc",target:t,index:idx,delta}),false); online(true,"live");
-    }catch(e){ online(false); await pull(); } finally{ posting=false; }
+  async function bump(idx,field,delta,el){
+    if(el){ let cur=parseInt(el.textContent,10)||0; let next=cur+delta; if(field!=="score") next=Math.max(0,next); el.textContent=next;
+      if(field==="score"){ el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); } }
+    if(navigator.vibrate) navigator.vibrate(8);
+    try{ posting=true; apply(await api({op:"inc",target:target(),index:idx,field,delta}),false); online(true,"live"); }
+    catch(e){ online(false); await pull(); } finally{ posting=false; }
   }
-  async function rename(idx,name){
-    name=(name||"").trim(); if(!name){ refresh(); return; }
-    try{ posting=true; const t=state.mode==="teams"?"team":"player";
-      apply(await api({op:"rename",target:t,index:idx,name}),false); online(true,"live");
-    }catch(e){ online(false); } finally{ posting=false; }
-  }
-  async function setMode(mode){
-    if(state&&state.mode===mode) return;
+  async function rename(idx,name){ name=(name||"").trim(); if(!name){refresh();return;}
+    try{ posting=true; apply(await api({op:"rename",target:target(),index:idx,name}),false); online(true,"live"); }
+    catch(e){ online(false); } finally{ posting=false; } }
+  async function setMode(mode){ if(state&&state.mode===mode) return;
     try{ posting=true; apply(await api({op:"mode",mode}),true); online(true,"live"); }
-    catch(e){ online(false); } finally{ posting=false; }
-  }
-  async function reset(){
-    const label = state.mode==="teams" ? "both team scores" : "all 4 player scores";
-    if(!confirm(`Reset ${label} to 0?`)) return;
+    catch(e){ online(false); } finally{ posting=false; } }
+  async function reset(){ const label=state.mode==="teams"?"both teams":"all 4 players";
+    if(!confirm(`Reset scores, 👑 and 🔟 for ${label}?`)) return;
     try{ posting=true; apply(await api({op:"reset"}),false); online(true,"live"); }
-    catch(e){ online(false); } finally{ posting=false; }
-  }
-  async function pull(){
-    try{ const s=await api(); if(!posting) apply(s,false); online(true,"live"); }
-    catch(e){ online(false); }
-  }
+    catch(e){ online(false); } finally{ posting=false; } }
+  async function pull(){ try{ const s=await api(); if(!posting) apply(s,false); online(true,"live"); }catch(e){ online(false); } }
 
-  /* ---------- session open / switch ---------- */
+  /* ---------------- PNG EXPORT ---------------- */
+  function pickLeader(arr, key){
+    let best=null; arr.forEach(e=>{ if(e[key]>0 && (!best||e[key]>best[key])) best=e; }); return best;
+  }
+  function exportPNG(){
+    const es = entries().map((e,i)=>({ ...e, color: ACCENT[state.mode][i] }));
+    const ranked = [...es].sort((a,b)=> b.score - a.score);
+    const DPR = 2, W = 1080;
+    const padX = 64;
+    const headerH = 300;
+    const rowH = 176;
+    // awards
+    const awards = [];
+    if(ranked.length){ const champ=ranked[0]; awards.push(["🏆", `Top score: ${champ.name} (${champ.score})`]); }
+    const qLead = pickLeader(es,"queens"); if(qLead) awards.push(["👑", `Queen magnet: ${qLead.name} (${qLead.queens})`]);
+    const tLead = pickLeader(es,"tens"); if(tLead) awards.push(["🔟", `Ten collector: ${tLead.name} (${tLead.tens})`]);
+    const clean = es.find(e=>e.queens===0 && e.tens===0);
+    if(clean && (qLead||tLead)) awards.push(["😇", `Cleanest hands: ${clean.name}`]);
+    if(ranked.length>1){ const last=ranked[ranked.length-1]; if(last.score!==ranked[0].score) awards.push(["🫠", `Wooden spoon: ${last.name} (${last.score})`]); }
+
+    const awardsH = 90 + awards.length*62 + 30;
+    const footerH = 86;
+    const H = headerH + es.length*rowH + awardsH + footerH;
+
+    const cv = document.createElement("canvas");
+    cv.width = W*DPR; cv.height = H*DPR;
+    const g = cv.getContext("2d"); g.scale(DPR,DPR);
+
+    // background
+    const bg = g.createLinearGradient(0,0,W,H);
+    bg.addColorStop(0,"#140f2b"); bg.addColorStop(1,"#0e0b1a");
+    g.fillStyle = bg; g.fillRect(0,0,W,H);
+    // glow blobs
+    const blob=(x,y,r,c)=>{ const rg=g.createRadialGradient(x,y,0,x,y,r); rg.addColorStop(0,c); rg.addColorStop(1,"rgba(0,0,0,0)"); g.fillStyle=rg; g.fillRect(0,0,W,H); };
+    blob(W*0.85,-40,520,"rgba(139,92,246,0.33)");
+    blob(-30,H+40,520,"rgba(255,93,143,0.22)");
+
+    const EMOJI = '"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif';
+    const FONT = 'ui-rounded,"SF Pro Rounded",system-ui,"Segoe UI",Roboto,sans-serif';
+
+    // header
+    g.textAlign="left";
+    g.fillStyle="#a79fc9"; g.font=`700 24px ${FONT}`;
+    g.fillText("LEEKHA  •  leekha.charbelnasr.com", padX, 70);
+    g.fillStyle="#fff"; g.font=`800 70px ${FONT}`;
+    g.fillText("Leekha Results", padX, 150);
+    g.fillStyle="#a79fc9"; g.font=`700 30px ${FONT}`;
+    const dt = new Date().toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"});
+    g.fillText(`Session ${state.pin??""}  •  ${state.mode==="teams"?"2v2":"1v1v1v1"}  •  ${dt}`, padX, 200);
+    // divider
+    g.strokeStyle="rgba(255,255,255,0.12)"; g.lineWidth=2; g.beginPath(); g.moveTo(padX,250); g.lineTo(W-padX,250); g.stroke();
+
+    // rows
+    let y = headerH - 20;
+    ranked.forEach((e,i)=>{
+      const rx=padX, rw=W-padX*2, ry=y, rh=rowH-20;
+      // card bg
+      g.fillStyle="rgba(255,255,255,0.045)";
+      roundRect(g,rx,ry,rw,rh,22); g.fill();
+      // accent bar
+      g.fillStyle=e.color; roundRect(g,rx,ry,12,rh,6); g.fill();
+      // rank / crown
+      g.textAlign="center";
+      g.font=`800 46px ${FONT}`; g.fillStyle="#fff";
+      if(i===0){ g.font=`44px ${EMOJI}`; g.fillText("🏆", rx+70, ry+rh/2+16); }
+      else { g.fillStyle="#6f6796"; g.fillText(`${i+1}`, rx+70, ry+rh/2+16); }
+      // name
+      g.textAlign="left"; g.fillStyle="#fff"; g.font=`800 44px ${FONT}`;
+      g.fillText(clip(g,e.name,520), rx+130, ry+58);
+      // queens + tens line
+      g.font=`30px ${EMOJI}`; g.textAlign="left";
+      g.fillText("👑", rx+130, ry+rh-34);
+      g.fillStyle="#cdc6ea"; g.font=`700 30px ${FONT}`;
+      g.fillText(`${e.queens}`, rx+176, ry+rh-36);
+      g.font=`30px ${EMOJI}`; g.fillStyle="#fff";
+      g.fillText("🔟", rx+236, ry+rh-34);
+      g.fillStyle="#cdc6ea"; g.font=`700 30px ${FONT}`;
+      g.fillText(`${e.tens}`, rx+288, ry+rh-36);
+      // score (right)
+      g.textAlign="right"; g.fillStyle="#fff"; g.font=`800 82px ${FONT}`;
+      g.fillText(`${e.score}`, rx+rw-28, ry+rh/2+28);
+      y += rowH;
+    });
+
+    // awards
+    y += 10;
+    g.textAlign="left"; g.fillStyle="#ffd36e"; g.font=`800 34px ${FONT}`;
+    g.fillText("Awards", padX, y+10); y += 56;
+    awards.forEach(([emo,txt])=>{
+      g.font=`34px ${EMOJI}`; g.fillStyle="#fff"; g.fillText(emo, padX, y+12);
+      g.font=`700 32px ${FONT}`; g.fillStyle="#e8e4fb"; g.fillText(txt, padX+56, y+10);
+      y += 62;
+    });
+
+    // footer
+    g.textAlign="center"; g.fillStyle="#6f6796"; g.font=`700 26px ${FONT}`;
+    g.fillText("made at leekha.charbelnasr.com", W/2, H-32);
+
+    cv.toBlob((blob)=>{
+      const a=document.createElement("a");
+      a.href=URL.createObjectURL(blob);
+      a.download=`leekha-${state.pin||"result"}-${new Date().toISOString().slice(0,10)}.png`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    },"image/png");
+  }
+  function roundRect(g,x,y,w,h,r){ r=Math.min(r,w/2,h/2); g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); }
+  function clip(g,text,maxW){ let t=text; while(g.measureText(t).width>maxW && t.length>1) t=t.slice(0,-1); return t===text?t:t.slice(0,-1)+"…"; }
+
+  /* ---------------- sessions ---------------- */
   async function openSession(p){
     p=(p||"").trim();
     if(!PIN_RE.test(p)){ $("gateErr").textContent="Use letters, numbers, - or _ (1–24 chars)."; return; }
-    pin=p;
-    pushRecent(p);
-    try{ history.replaceState(null,"", "#"+encodeURIComponent(p)); }catch{}
+    pin=p; pushRecent(p);
+    try{ history.replaceState(null,"","#"+encodeURIComponent(p)); }catch{}
     gate.classList.add("hidden"); app.classList.remove("hidden");
-    $("sessPin").textContent=p;
-    online(false,"connecting…");
-    try{ apply(await api(),true); online(true,"live"); }
-    catch(e){ state={mode:"ffa",players:[{name:"Player 1",score:0},{name:"Player 2",score:0},{name:"Player 3",score:0},{name:"Player 4",score:0}],teams:[{name:"Team 1",score:0},{name:"Team 2",score:0}]}; build(); online(false,"offline — retrying"); }
+    $("sessPin").textContent=p; online(false,"connecting…");
+    try{ const s=await api(); s.pin=p; apply(s,true); state.pin=p; online(true,"live"); }
+    catch(e){ state={pin:p,mode:"ffa",players:def4(),teams:def2()}; build(); online(false,"offline — retrying"); }
     if(timer) clearInterval(timer);
-    timer=setInterval(()=>{ if(!posting && document.activeElement?.className!=="nm") pull(); }, 2500);
+    timer=setInterval(()=>{ if(!posting && document.activeElement?.className!=="nm") pull2(); },2500);
   }
+  async function pull2(){ try{ const s=await api(); s.pin=pin; if(!posting){apply(s,false); state.pin=pin;} online(true,"live"); }catch(e){ online(false); } }
+  function def4(){ return [["Player 1"],["Player 2"],["Player 3"],["Player 4"]].map(([n])=>({name:n,score:0,queens:0,tens:0})); }
+  function def2(){ return [["Team 1"],["Team 2"]].map(([n])=>({name:n,score:0,queens:0,tens:0})); }
   function switchSession(){
-    if(timer) clearInterval(timer);
-    pin=null; state=null;
+    if(timer) clearInterval(timer); pin=null; state=null;
     app.classList.add("hidden"); gate.classList.remove("hidden");
-    try{ history.replaceState(null,"", location.pathname+location.search); }catch{}
-    $("gateErr").textContent="";
-    renderRecent();
+    try{ history.replaceState(null,"",location.pathname+location.search); }catch{}
+    $("gateErr").textContent=""; renderRecent();
     const last=localStorage.getItem(LS_LAST)||""; $("pinInput").value=last; $("pinInput").focus();
   }
 
-  /* ---------- wire up ---------- */
-  $("openBtn").addEventListener("click", ()=> openSession($("pinInput").value));
-  $("pinInput").addEventListener("keydown", (e)=>{ if(e.key==="Enter") openSession($("pinInput").value); });
-  $("pinInput").addEventListener("input", ()=> $("gateErr").textContent="");
-  $("switchBtn").addEventListener("click", switchSession);
-  $("copyLink").addEventListener("click", async ()=>{
-    const link = location.origin + location.pathname + "#" + encodeURIComponent(pin);
-    try{ await navigator.clipboard.writeText(link); $("copyLink").textContent="copied!"; setTimeout(()=>$("copyLink").textContent="copy link",1500); }
-    catch{ prompt("Copy this link:", link); }
-  });
-  $("m-ffa").addEventListener("click", ()=> setMode("ffa"));
-  $("m-teams").addEventListener("click", ()=> setMode("teams"));
-  $("reset").addEventListener("click", reset);
-  document.addEventListener("visibilitychange", ()=>{ if(!document.hidden && pin) pull(); });
+  $("openBtn").addEventListener("click",()=>openSession($("pinInput").value));
+  $("pinInput").addEventListener("keydown",(e)=>{ if(e.key==="Enter") openSession($("pinInput").value); });
+  $("pinInput").addEventListener("input",()=>$("gateErr").textContent="");
+  $("switchBtn").addEventListener("click",switchSession);
+  $("copyLink").addEventListener("click",async()=>{ const link=location.origin+location.pathname+"#"+encodeURIComponent(pin);
+    try{ await navigator.clipboard.writeText(link); $("copyLink").textContent="copied!"; setTimeout(()=>$("copyLink").textContent="copy link",1500);}catch{ prompt("Copy this link:",link);} });
+  $("m-ffa").addEventListener("click",()=>setMode("ffa"));
+  $("m-teams").addEventListener("click",()=>setMode("teams"));
+  $("reset").addEventListener("click",reset);
+  $("export").addEventListener("click",()=>{ try{ exportPNG(); }catch(e){ alert("Export failed: "+e.message); } });
+  document.addEventListener("visibilitychange",()=>{ if(!document.hidden && pin) pull2(); });
 
-  /* ---------- boot ---------- */
   (function boot(){
-    const fromHash = decodeURIComponent((location.hash||"").replace(/^#/,""));
-    const last = localStorage.getItem(LS_LAST) || "";
-    renderRecent();
-    if(PIN_RE.test(fromHash)) { openSession(fromHash); }
-    else { $("pinInput").value = last; setTimeout(()=>$("pinInput").focus(),100); }
+    const fromHash=decodeURIComponent((location.hash||"").replace(/^#/,""));
+    const last=localStorage.getItem(LS_LAST)||""; renderRecent();
+    if(PIN_RE.test(fromHash)) openSession(fromHash);
+    else { $("pinInput").value=last; setTimeout(()=>$("pinInput").focus(),100); }
   })();
 </script>
 </body>
