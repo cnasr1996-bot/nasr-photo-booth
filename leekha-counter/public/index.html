@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
+<meta name="theme-color" content="#0e0b1a" />
+<title>Leekha Counter</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧮</text></svg>" />
+<style>
+  :root {
+    --bg: #0e0b1a;
+    --bg2: #171131;
+    --accent: #ff5d8f;
+    --accent2: #8b5cf6;
+    --text: #f5f2ff;
+    --muted: #a79fc9;
+    --ring: rgba(255,93,143,.35);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    color: var(--text);
+    background:
+      radial-gradient(1100px 700px at 80% -10%, rgba(139,92,246,.30), transparent 60%),
+      radial-gradient(900px 600px at 0% 110%, rgba(255,93,143,.22), transparent 55%),
+      linear-gradient(160deg, var(--bg), var(--bg2));
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(18px, 4vh, 44px);
+    padding: max(24px, env(safe-area-inset-top)) 22px max(24px, env(safe-area-inset-bottom));
+    overflow: hidden;
+    text-align: center;
+  }
+  header { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .eyebrow {
+    font-size: 13px; letter-spacing: .28em; text-transform: uppercase;
+    color: var(--muted); font-weight: 700;
+  }
+  h1 {
+    margin: 0; font-size: clamp(28px, 7vw, 46px); font-weight: 800; letter-spacing: -.02em;
+    background: linear-gradient(90deg, #fff, var(--accent) 60%, var(--accent2));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .count-wrap { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  #count {
+    font-variant-numeric: tabular-nums;
+    font-weight: 800;
+    font-size: clamp(76px, 26vw, 200px);
+    line-height: .95;
+    letter-spacing: -.04em;
+    text-shadow: 0 0 46px var(--ring);
+    transition: transform .14s cubic-bezier(.22,1.4,.4,1);
+  }
+  #count.bump { transform: scale(1.09); }
+  .label { color: var(--muted); font-size: 15px; font-weight: 600; letter-spacing: .02em; }
+  .tap {
+    appearance: none; border: 0; cursor: pointer;
+    font: inherit; font-weight: 800; font-size: clamp(20px, 5vw, 26px);
+    color: #140a1b;
+    padding: clamp(18px, 2.6vh, 24px) clamp(44px, 10vw, 64px);
+    border-radius: 999px;
+    background: linear-gradient(180deg, #ffd36e, var(--accent));
+    box-shadow: 0 14px 40px rgba(255,93,143,.45), inset 0 1px 0 rgba(255,255,255,.6);
+    transition: transform .08s ease, box-shadow .2s ease, opacity .2s ease;
+    touch-action: manipulation;
+    user-select: none;
+  }
+  .tap:active { transform: translateY(3px) scale(.98); box-shadow: 0 6px 18px rgba(255,93,143,.4); }
+  .tap:disabled { opacity: .55; cursor: default; }
+  .hint { color: var(--muted); font-size: 13px; min-height: 1.2em; }
+  .status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #5ee6a0; margin-right: 6px; vertical-align: middle; box-shadow: 0 0 8px #5ee6a0; }
+  .status-dot.off { background: #ff6b6b; box-shadow: 0 0 8px #ff6b6b; }
+  footer { position: fixed; bottom: max(10px, env(safe-area-inset-bottom)); font-size: 12px; color: var(--muted); opacity: .75; }
+  footer a { color: inherit; }
+  /* floating +1 */
+  .float { position: fixed; pointer-events: none; font-weight: 800; font-size: 34px; color: var(--accent); text-shadow: 0 0 20px var(--ring); animation: floatup .9s ease-out forwards; }
+  @keyframes floatup { from { transform: translateY(0) scale(.8); opacity: 0; } 20% { opacity: 1; } to { transform: translateY(-120px) scale(1.2); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { #count, .tap, .float { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+  <header>
+    <div class="eyebrow">leekha.charbelnasr.com</div>
+    <h1>Leekha Counter</h1>
+  </header>
+
+  <div class="count-wrap">
+    <div id="count" aria-live="polite">—</div>
+    <div class="label">leekhas and counting</div>
+  </div>
+
+  <button class="tap" id="tap">+1 Leekha</button>
+  <div class="hint" id="hint"><span class="status-dot" id="dot"></span><span id="status">connecting…</span></div>
+
+  <footer>tap to add a leekha · shared live with everyone</footer>
+
+<script>
+  const API = "/api/count";
+  const el = document.getElementById("count");
+  const btn = document.getElementById("tap");
+  const statusEl = document.getElementById("status");
+  const dot = document.getElementById("dot");
+  let current = null;
+  let busy = false;
+
+  const fmt = (n) => n.toLocaleString("en-US");
+
+  function render(n, bump) {
+    current = n;
+    el.textContent = fmt(n);
+    if (bump) { el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); }
+  }
+
+  function online(ok, msg) {
+    dot.classList.toggle("off", !ok);
+    statusEl.textContent = msg || (ok ? "live" : "offline — retrying");
+  }
+
+  function floatPlusOne() {
+    const f = document.createElement("div");
+    f.className = "float";
+    f.textContent = "+1";
+    const r = btn.getBoundingClientRect();
+    f.style.left = (r.left + r.width / 2 - 10) + "px";
+    f.style.top = (r.top - 10) + "px";
+    document.body.appendChild(f);
+    setTimeout(() => f.remove(), 950);
+  }
+
+  async function fetchCount() {
+    try {
+      const res = await fetch(API, { cache: "no-store" });
+      if (!res.ok) throw new Error(res.status);
+      const { count } = await res.json();
+      if (typeof count === "number" && count !== current) render(count, false);
+      online(true, "live");
+    } catch (e) {
+      online(false);
+    }
+  }
+
+  async function increment() {
+    if (busy) return;
+    busy = true; btn.disabled = true;
+    // optimistic
+    const optimistic = (current ?? 0) + 1;
+    render(optimistic, true);
+    floatPlusOne();
+    if (navigator.vibrate) navigator.vibrate(12);
+    try {
+      const res = await fetch(API, { method: "POST" });
+      if (!res.ok) throw new Error(res.status);
+      const { count } = await res.json();
+      render(count, false);
+      online(true, "live");
+    } catch (e) {
+      online(false, "tap failed — retrying");
+      await fetchCount(); // resync true value
+    } finally {
+      busy = false; btn.disabled = false;
+    }
+  }
+
+  btn.addEventListener("click", increment);
+  window.addEventListener("keydown", (e) => { if (e.code === "Space" || e.code === "Enter") { e.preventDefault(); increment(); } });
+
+  fetchCount();
+  setInterval(() => { if (!busy) fetchCount(); }, 4000); // keep in sync with other visitors
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) fetchCount(); });
+</script>
+</body>
+</html>
