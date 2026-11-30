@@ -4,173 +4,239 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
 <meta name="theme-color" content="#0e0b1a" />
-<title>Leekha Counter</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧮</text></svg>" />
+<title>Leekha Scoreboard</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏆</text></svg>" />
 <style>
-  :root {
-    --bg: #0e0b1a;
-    --bg2: #171131;
-    --accent: #ff5d8f;
-    --accent2: #8b5cf6;
-    --text: #f5f2ff;
-    --muted: #a79fc9;
-    --ring: rgba(255,93,143,.35);
+  :root{
+    --bg:#0e0b1a; --bg2:#171131; --card:#1c1638; --card2:#221a44;
+    --text:#f5f2ff; --muted:#a79fc9; --line:rgba(255,255,255,.08);
+    --p1:#ff5d8f; --p2:#8b5cf6; --p3:#34d399; --p4:#fbbf24;
+    --t1:#ff5d8f; --t2:#38bdf8;
   }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { height: 100%; margin: 0; }
-  body {
-    font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-    color: var(--text);
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    color:var(--text);
     background:
-      radial-gradient(1100px 700px at 80% -10%, rgba(139,92,246,.30), transparent 60%),
-      radial-gradient(900px 600px at 0% 110%, rgba(255,93,143,.22), transparent 55%),
-      linear-gradient(160deg, var(--bg), var(--bg2));
-    min-height: 100dvh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: clamp(18px, 4vh, 44px);
-    padding: max(24px, env(safe-area-inset-top)) 22px max(24px, env(safe-area-inset-bottom));
-    overflow: hidden;
-    text-align: center;
+      radial-gradient(1000px 640px at 85% -12%,rgba(139,92,246,.28),transparent 60%),
+      radial-gradient(820px 560px at -5% 112%,rgba(255,93,143,.20),transparent 55%),
+      linear-gradient(160deg,var(--bg),var(--bg2));
+    min-height:100dvh;display:flex;flex-direction:column;
+    padding:max(14px,env(safe-area-inset-top)) 14px max(16px,env(safe-area-inset-bottom));
+    overflow-x:hidden;
   }
-  header { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-  .eyebrow {
-    font-size: 13px; letter-spacing: .28em; text-transform: uppercase;
-    color: var(--muted); font-weight: 700;
-  }
-  h1 {
-    margin: 0; font-size: clamp(28px, 7vw, 46px); font-weight: 800; letter-spacing: -.02em;
-    background: linear-gradient(90deg, #fff, var(--accent) 60%, var(--accent2));
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-  }
-  .count-wrap { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; }
-  #count {
-    font-variant-numeric: tabular-nums;
-    font-weight: 800;
-    font-size: clamp(76px, 26vw, 200px);
-    line-height: .95;
-    letter-spacing: -.04em;
-    text-shadow: 0 0 46px var(--ring);
-    transition: transform .14s cubic-bezier(.22,1.4,.4,1);
-  }
-  #count.bump { transform: scale(1.09); }
-  .label { color: var(--muted); font-size: 15px; font-weight: 600; letter-spacing: .02em; }
-  .tap {
-    appearance: none; border: 0; cursor: pointer;
-    font: inherit; font-weight: 800; font-size: clamp(20px, 5vw, 26px);
-    color: #140a1b;
-    padding: clamp(18px, 2.6vh, 24px) clamp(44px, 10vw, 64px);
-    border-radius: 999px;
-    background: linear-gradient(180deg, #ffd36e, var(--accent));
-    box-shadow: 0 14px 40px rgba(255,93,143,.45), inset 0 1px 0 rgba(255,255,255,.6);
-    transition: transform .08s ease, box-shadow .2s ease, opacity .2s ease;
-    touch-action: manipulation;
-    user-select: none;
-  }
-  .tap:active { transform: translateY(3px) scale(.98); box-shadow: 0 6px 18px rgba(255,93,143,.4); }
-  .tap:disabled { opacity: .55; cursor: default; }
-  .hint { color: var(--muted); font-size: 13px; min-height: 1.2em; }
-  .status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #5ee6a0; margin-right: 6px; vertical-align: middle; box-shadow: 0 0 8px #5ee6a0; }
-  .status-dot.off { background: #ff6b6b; box-shadow: 0 0 8px #ff6b6b; }
-  footer { position: fixed; bottom: max(10px, env(safe-area-inset-bottom)); font-size: 12px; color: var(--muted); opacity: .75; }
-  footer a { color: inherit; }
-  /* floating +1 */
-  .float { position: fixed; pointer-events: none; font-weight: 800; font-size: 34px; color: var(--accent); text-shadow: 0 0 20px var(--ring); animation: floatup .9s ease-out forwards; }
-  @keyframes floatup { from { transform: translateY(0) scale(.8); opacity: 0; } 20% { opacity: 1; } to { transform: translateY(-120px) scale(1.2); opacity: 0; } }
-  @media (prefers-reduced-motion: reduce) { #count, .tap, .float { transition: none !important; animation: none !important; } }
+  header{text-align:center;margin:6px 0 10px;}
+  .eyebrow{font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:var(--muted);font-weight:700;}
+  h1{margin:2px 0 0;font-size:clamp(24px,6.5vw,38px);font-weight:800;letter-spacing:-.02em;
+     background:linear-gradient(90deg,#fff,var(--p1) 55%,var(--p2));
+     -webkit-background-clip:text;background-clip:text;color:transparent;}
+
+  /* mode toggle */
+  .modes{display:flex;gap:6px;background:rgba(0,0,0,.25);border:1px solid var(--line);
+         border-radius:999px;padding:5px;max-width:360px;margin:12px auto 4px;width:100%;}
+  .modes button{flex:1;appearance:none;border:0;cursor:pointer;font:inherit;font-weight:800;
+         font-size:15px;color:var(--muted);background:transparent;border-radius:999px;padding:11px 8px;
+         transition:color .15s,background .25s,box-shadow .25s;letter-spacing:.02em;}
+  .modes button.active{color:#160a1c;background:linear-gradient(180deg,#ffd36e,var(--p1));
+         box-shadow:0 6px 18px rgba(255,93,143,.4);}
+
+  main{flex:1;display:flex;flex-direction:column;justify-content:center;width:100%;max-width:620px;margin:0 auto;}
+
+  .grid{display:grid;gap:12px;}
+  .grid.ffa{grid-template-columns:1fr 1fr;}
+  .grid.teams{grid-template-columns:1fr;}
+
+  .card{position:relative;background:linear-gradient(180deg,var(--card),var(--card2));
+        border:1px solid var(--line);border-radius:22px;padding:16px 14px 14px;
+        display:flex;flex-direction:column;align-items:center;gap:8px;overflow:hidden;}
+  .card::before{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:var(--accent);opacity:.95;}
+  .card .nm{width:100%;text-align:center;background:transparent;border:0;color:var(--text);
+        font:inherit;font-weight:800;font-size:16px;letter-spacing:.01em;outline:none;
+        padding:4px 2px;border-radius:8px;}
+  .card .nm:focus{background:rgba(255,255,255,.06);}
+  .sc{font-variant-numeric:tabular-nums;font-weight:800;line-height:.95;letter-spacing:-.03em;
+      color:#fff;text-shadow:0 0 30px color-mix(in srgb,var(--accent) 55%,transparent);
+      transition:transform .13s cubic-bezier(.22,1.4,.4,1);}
+  .sc.bump{transform:scale(1.12);}
+  .btns{display:flex;gap:10px;width:100%;}
+  .btns button{flex:1;appearance:none;border:0;cursor:pointer;font:inherit;font-weight:800;
+      border-radius:14px;padding:12px 0;touch-action:manipulation;user-select:none;
+      transition:transform .07s ease,filter .2s;}
+  .btns .plus{color:#160a1c;background:var(--accent);font-size:24px;}
+  .btns .minus{color:var(--text);background:rgba(255,255,255,.08);border:1px solid var(--line);font-size:24px;}
+  .btns button:active{transform:translateY(2px) scale(.98);}
+
+  /* ffa sizing */
+  .grid.ffa .sc{font-size:clamp(46px,16vw,78px);}
+  /* teams sizing — bigger */
+  .grid.teams .card{padding:22px 18px 18px;gap:12px;}
+  .grid.teams .nm{font-size:19px;}
+  .grid.teams .sc{font-size:clamp(70px,24vw,130px);}
+  .grid.teams .btns button{padding:16px 0;font-size:28px;}
+  @media(min-width:560px){.grid.teams{grid-template-columns:1fr 1fr;}}
+
+  footer{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:16px;flex-wrap:wrap;}
+  .reset{appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--text);
+         font:inherit;font-weight:700;font-size:14px;border-radius:999px;padding:10px 20px;cursor:pointer;}
+  .reset:active{transform:translateY(1px);}
+  .status{font-size:12px;color:var(--muted);}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#5ee6a0;margin-right:6px;
+       vertical-align:middle;box-shadow:0 0 8px #5ee6a0;}
+  .dot.off{background:#ff6b6b;box-shadow:0 0 8px #ff6b6b;}
+  .tagline{text-align:center;color:var(--muted);font-size:12px;opacity:.8;margin-top:8px;}
+  @media (prefers-reduced-motion:reduce){.sc,.btns button{transition:none!important;}}
 </style>
 </head>
 <body>
   <header>
     <div class="eyebrow">leekha.charbelnasr.com</div>
-    <h1>Leekha Counter</h1>
+    <h1>Leekha Scoreboard</h1>
   </header>
 
-  <div class="count-wrap">
-    <div id="count" aria-live="polite">—</div>
-    <div class="label">leekhas and counting</div>
+  <div class="modes" role="tablist">
+    <button id="m-ffa" data-mode="ffa">1v1v1v1</button>
+    <button id="m-teams" data-mode="teams">2v2</button>
   </div>
 
-  <button class="tap" id="tap">+1 Leekha</button>
-  <div class="hint" id="hint"><span class="status-dot" id="dot"></span><span id="status">connecting…</span></div>
+  <main><div class="grid" id="grid"></div></main>
 
-  <footer>tap to add a leekha · shared live with everyone</footer>
+  <footer>
+    <button class="reset" id="reset">Reset scores</button>
+    <span class="status"><span class="dot" id="dot"></span><span id="statusTxt">connecting…</span></span>
+  </footer>
+  <div class="tagline">shared live — everyone sees the same scores</div>
 
 <script>
-  const API = "/api/count";
-  const el = document.getElementById("count");
-  const btn = document.getElementById("tap");
-  const statusEl = document.getElementById("status");
+  const API = "/api/score";
+  const grid = document.getElementById("grid");
   const dot = document.getElementById("dot");
-  let current = null;
-  let busy = false;
+  const statusTxt = document.getElementById("statusTxt");
+  const ACCENT = { ffa:["--p1","--p2","--p3","--p4"], teams:["--t1","--t2"] };
 
-  const fmt = (n) => n.toLocaleString("en-US");
+  let state = null;
+  let posting = false;
 
-  function render(n, bump) {
-    current = n;
-    el.textContent = fmt(n);
-    if (bump) { el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); }
+  function online(ok,msg){ dot.classList.toggle("off",!ok); statusTxt.textContent = msg || (ok?"live":"offline — retrying"); }
+
+  async function api(body){
+    const opt = body ? {method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)} : {cache:"no-store"};
+    const res = await fetch(API, opt);
+    if(!res.ok) throw new Error(res.status);
+    return res.json();
   }
 
-  function online(ok, msg) {
-    dot.classList.toggle("off", !ok);
-    statusEl.textContent = msg || (ok ? "live" : "offline — retrying");
+  function entries(){ return state.mode==="teams" ? state.teams : state.players; }
+
+  // Build the cards for the current mode (structure only)
+  function build(){
+    const mode = state.mode;
+    grid.className = "grid " + mode;
+    grid.innerHTML = "";
+    document.getElementById("m-ffa").classList.toggle("active", mode==="ffa");
+    document.getElementById("m-teams").classList.toggle("active", mode==="teams");
+    entries().forEach((e,idx)=>{
+      const card = document.createElement("div");
+      card.className = "card";
+      card.style.setProperty("--accent", `var(${ACCENT[mode][idx]})`);
+      card.innerHTML = `
+        <input class="nm" maxlength="24" value="${escapeHtml(e.name)}" aria-label="name" />
+        <div class="sc">${e.score}</div>
+        <div class="btns">
+          <button class="minus" aria-label="minus one">–</button>
+          <button class="plus" aria-label="plus one">+</button>
+        </div>`;
+      const nm = card.querySelector(".nm");
+      const sc = card.querySelector(".sc");
+      nm.addEventListener("change", ()=> rename(idx, nm.value));
+      nm.addEventListener("blur", ()=> rename(idx, nm.value));
+      card.querySelector(".plus").addEventListener("click", ()=> bump(idx, +1, sc));
+      card.querySelector(".minus").addEventListener("click", ()=> bump(idx, -1, sc));
+      grid.appendChild(card);
+    });
   }
 
-  function floatPlusOne() {
-    const f = document.createElement("div");
-    f.className = "float";
-    f.textContent = "+1";
-    const r = btn.getBoundingClientRect();
-    f.style.left = (r.left + r.width / 2 - 10) + "px";
-    f.style.top = (r.top - 10) + "px";
-    document.body.appendChild(f);
-    setTimeout(() => f.remove(), 950);
+  // Update only scores/names from server state without rebuilding (keeps focus & avoids flicker)
+  function refresh(){
+    const cards = grid.querySelectorAll(".card");
+    entries().forEach((e,idx)=>{
+      const card = cards[idx]; if(!card) return;
+      const sc = card.querySelector(".sc");
+      if(sc.textContent !== String(e.score)) sc.textContent = e.score;
+      const nm = card.querySelector(".nm");
+      if(document.activeElement !== nm && nm.value !== e.name) nm.value = e.name;
+    });
   }
 
-  async function fetchCount() {
-    try {
-      const res = await fetch(API, { cache: "no-store" });
-      if (!res.ok) throw new Error(res.status);
-      const { count } = await res.json();
-      if (typeof count === "number" && count !== current) render(count, false);
-      online(true, "live");
-    } catch (e) {
-      online(false);
+  function apply(newState, rebuild){
+    const modeChanged = !state || state.mode !== newState.mode;
+    state = newState;
+    if(rebuild || modeChanged || grid.children.length !== entries().length) build();
+    else refresh();
+  }
+
+  async function bump(idx, delta, scEl){
+    if(scEl){ // optimistic
+      const cur = parseInt(scEl.textContent,10)||0;
+      scEl.textContent = cur + delta;
+      scEl.classList.remove("bump"); void scEl.offsetWidth; scEl.classList.add("bump");
     }
+    if(navigator.vibrate) navigator.vibrate(10);
+    try{
+      posting = true;
+      const target = state.mode==="teams" ? "team" : "player";
+      const s = await api({op:"inc", target, index:idx, delta});
+      apply(s,false); online(true,"live");
+    }catch(e){ online(false); await pull(); } finally{ posting=false; }
   }
 
-  async function increment() {
-    if (busy) return;
-    busy = true; btn.disabled = true;
-    // optimistic
-    const optimistic = (current ?? 0) + 1;
-    render(optimistic, true);
-    floatPlusOne();
-    if (navigator.vibrate) navigator.vibrate(12);
-    try {
-      const res = await fetch(API, { method: "POST" });
-      if (!res.ok) throw new Error(res.status);
-      const { count } = await res.json();
-      render(count, false);
-      online(true, "live");
-    } catch (e) {
-      online(false, "tap failed — retrying");
-      await fetchCount(); // resync true value
-    } finally {
-      busy = false; btn.disabled = false;
-    }
+  async function rename(idx, name){
+    name = (name||"").trim(); if(!name) { refresh(); return; }
+    try{
+      posting = true;
+      const target = state.mode==="teams" ? "team" : "player";
+      const s = await api({op:"rename", target, index:idx, name});
+      apply(s,false); online(true,"live");
+    }catch(e){ online(false); } finally{ posting=false; }
   }
 
-  btn.addEventListener("click", increment);
-  window.addEventListener("keydown", (e) => { if (e.code === "Space" || e.code === "Enter") { e.preventDefault(); increment(); } });
+  async function setMode(mode){
+    if(state && state.mode===mode) return;
+    try{
+      posting = true;
+      const s = await api({op:"mode", mode});
+      apply(s,true); online(true,"live");
+    }catch(e){ online(false); } finally{ posting=false; }
+  }
 
-  fetchCount();
-  setInterval(() => { if (!busy) fetchCount(); }, 4000); // keep in sync with other visitors
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) fetchCount(); });
+  async function reset(){
+    const label = state.mode==="teams" ? "both team scores" : "all 4 player scores";
+    if(!confirm(`Reset ${label} to 0?`)) return;
+    try{
+      posting = true;
+      const s = await api({op:"reset"});
+      apply(s,false); online(true,"live");
+    }catch(e){ online(false); } finally{ posting=false; }
+  }
+
+  async function pull(){
+    try{ const s = await api(); if(!posting) apply(s,false); online(true,"live"); }
+    catch(e){ online(false); }
+  }
+
+  function escapeHtml(s){ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+  document.getElementById("m-ffa").addEventListener("click", ()=> setMode("ffa"));
+  document.getElementById("m-teams").addEventListener("click", ()=> setMode("teams"));
+  document.getElementById("reset").addEventListener("click", reset);
+
+  // boot
+  (async ()=>{
+    try{ const s = await api(); apply(s,true); online(true,"live"); }
+    catch(e){ online(false,"offline — retrying"); state={mode:"ffa",players:[{name:"Player 1",score:0},{name:"Player 2",score:0},{name:"Player 3",score:0},{name:"Player 4",score:0}],teams:[{name:"Team 1",score:0},{name:"Team 2",score:0}]}; build(); }
+  })();
+  setInterval(()=>{ if(!posting && document.activeElement?.className!=="nm") pull(); }, 2500);
+  document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) pull(); });
 </script>
 </body>
 </html>
