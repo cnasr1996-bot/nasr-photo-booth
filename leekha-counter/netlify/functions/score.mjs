@@ -1,8 +1,8 @@
 import { getStore } from "@netlify/blobs";
 
 const STORE_NAME = "leekha";
-const KEY = "scoreboard";
 const MAXNAME = 24;
+const PIN_RE = /^[A-Za-z0-9_-]{1,24}$/;
 
 const DEFAULT = () => ({
   mode: "ffa",
@@ -22,6 +22,15 @@ function store() {
   return getStore({ name: STORE_NAME, consistency: "strong" });
 }
 
+function keyFor(pin) {
+  return `sess:${pin}`;
+}
+
+function cleanPin(raw) {
+  const p = String(raw ?? "").trim();
+  return PIN_RE.test(p) ? p : null;
+}
+
 function normalize(v) {
   const d = DEFAULT();
   if (!v || typeof v !== "object") return d;
@@ -39,21 +48,27 @@ function normalize(v) {
   };
 }
 
-async function read(s) {
-  return normalize(await s.get(KEY, { type: "json" }));
+async function read(s, pin) {
+  return normalize(await s.get(keyFor(pin), { type: "json" }));
 }
 
 export default async (req) => {
   const s = store();
 
   if (req.method === "GET") {
-    return Response.json(await read(s));
+    const pin = cleanPin(new URL(req.url).searchParams.get("pin"));
+    if (!pin) return Response.json({ error: "invalid pin" }, { status: 400 });
+    const st = await read(s, pin);
+    return Response.json({ pin, ...st });
   }
 
   if (req.method === "POST") {
     let body = {};
     try { body = await req.json(); } catch {}
-    const st = await read(s);
+    const pin = cleanPin(body.pin);
+    if (!pin) return Response.json({ error: "invalid pin" }, { status: 400 });
+
+    const st = await read(s, pin);
     const list = body.target === "team" ? st.teams : st.players;
     const i = Number.isInteger(body.index) ? body.index : -1;
 
@@ -71,19 +86,21 @@ export default async (req) => {
       case "mode":
         st.mode = body.mode === "teams" ? "teams" : "ffa";
         break;
-      case "reset": // reset scores of the currently active mode
+      case "reset":
         (st.mode === "teams" ? st.teams : st.players).forEach((x) => (x.score = 0));
         break;
       case "resetAll":
         st.players.forEach((x) => (x.score = 0));
         st.teams.forEach((x) => (x.score = 0));
         break;
+      case "touch": // just ensure session exists / no-op write
+        break;
       default:
         return Response.json({ error: "unknown op" }, { status: 400 });
     }
 
-    await s.setJSON(KEY, st);
-    return Response.json(st);
+    await s.setJSON(keyFor(pin), st);
+    return Response.json({ pin, ...st });
   }
 
   return new Response("Method not allowed", { status: 405 });
