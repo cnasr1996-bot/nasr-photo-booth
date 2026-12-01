@@ -3,3 +3,6 @@ dist/
 config/local.json
 third_party/
 *.log
+
+# Local Netlify folder
+.netlify

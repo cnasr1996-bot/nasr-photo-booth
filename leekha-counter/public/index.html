@@ -488,7 +488,7 @@ function exportPNG(){
     g.fillStyle = win ? "rgba(53,194,122,.16)" : "#1a3226"; rr(pad, y, W-pad*2, rowH-18, 22); g.fill();
     if(win){ g.strokeStyle="#35c27a"; g.lineWidth=3; rr(pad, y, W-pad*2, rowH-18, 22); g.stroke(); }
     g.textAlign="left";
-    if(win){ g.font=`44px ${EM}`; g.fillText("🏆", pad+26, y+70); } else { g.fillStyle="#6f8a7b"; g.font=`900 42px ${F}`; g.fillText(String(k+1), pad+36, y+70); }
+    if(win){ g.fillStyle="#fff"; g.font=`44px ${EM}`; g.fillText("🏆", pad+26, y+70); } else { g.fillStyle="#6f8a7b"; g.font=`900 42px ${F}`; g.fillText(String(k+1), pad+36, y+70); }
     g.fillStyle="#f1f5f2"; g.font=`800 40px ${F}`; g.fillText(r.label, pad+110, y+52);
     g.fillStyle="#9bb3a5"; g.font=`600 26px ${F}`; g.fillText(r.sub, pad+110, y+90);
     g.textAlign="right"; g.fillStyle = r.total>=S.target ? "#ef4b4f" : "#f1f5f2"; g.font=`900 66px ${F}`; g.fillText(String(r.total), W-pad-30, y+78);
