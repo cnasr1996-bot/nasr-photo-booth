@@ -81,6 +81,10 @@
   .card.lead{box-shadow:0 0 0 2px var(--gold) inset, 0 8px 26px rgba(255,211,110,.25);}
   .card .nm{width:100%;text-align:center;background:transparent;border:0;color:var(--text);font:inherit;font-weight:800;font-size:15px;outline:none;padding:2px;border-radius:8px;}
   .card .nm:focus{background:rgba(255,255,255,.06);}
+  .teamnames{display:flex;align-items:center;gap:6px;width:100%;justify-content:center;}
+  .teamnames .mn{flex:1;min-width:0;text-align:center;background:transparent;border:0;border-bottom:1px solid var(--line);color:var(--text);font:inherit;font-weight:800;font-size:16px;outline:none;padding:3px 4px;}
+  .teamnames .mn:focus{border-bottom-color:var(--accent);}
+  .teamnames .amp{color:var(--muted);font-weight:800;font-size:14px;flex:0 0 auto;}
   .totalrow{display:flex;align-items:center;gap:6px;line-height:1;}
   .lead-badge{font-size:18px;}
   .total{font-variant-numeric:tabular-nums;font-weight:800;letter-spacing:-.03em;color:#fff;text-shadow:0 0 26px color-mix(in srgb,var(--accent) 55%,transparent);transition:transform .13s cubic-bezier(.22,1.4,.4,1);}
@@ -222,8 +226,11 @@
     entries().forEach((e,idx)=>{
       const card=document.createElement("div"); card.className="card"; card.dataset.idx=idx;
       card.style.setProperty("--accent",ACCENT[mode][idx]);
+      const nameHtml = mode==="teams"
+        ? `<div class="teamnames"><input class="mn" data-slot="0" maxlength="24" value="${esc((e.members&&e.members[0])||"")}" placeholder="Player 1" aria-label="player 1" /><span class="amp">&</span><input class="mn" data-slot="1" maxlength="24" value="${esc((e.members&&e.members[1])||"")}" placeholder="Player 2" aria-label="player 2" /></div>`
+        : `<input class="nm" maxlength="24" value="${esc(e.name)}" aria-label="name" />`;
       card.innerHTML=`
-        <input class="nm" maxlength="24" value="${esc(e.name)}" aria-label="name" />
+        ${nameHtml}
         <div class="totalrow"><span class="lead-badge hidden">🏆</span><span class="total">${e.total}</span></div>
         <div class="rlabel">this round</div>
         <div class="hearts"><span class="he">♥</span><span class="hlbl">Hearts</span><span class="grp"><button class="hdown">–</button><span class="hv">${e.hearts}</span><button class="hup">+</button></span></div>
@@ -232,9 +239,13 @@
           <button class="chip t ${e.ten?'on':''}">10♦ <b>10</b></button>
         </div>
         <div class="rpts"></div>`;
-      const nm=card.querySelector(".nm");
-      nm.addEventListener("change",()=>rename(idx,nm.value));
-      nm.addEventListener("blur",()=>rename(idx,nm.value));
+      if(mode==="teams"){
+        card.querySelectorAll(".mn").forEach(inp=>{ const slot=+inp.dataset.slot; const h=()=>member(idx,slot,inp.value); inp.addEventListener("change",h); inp.addEventListener("blur",h); });
+      } else {
+        const nm=card.querySelector(".nm");
+        nm.addEventListener("change",()=>rename(idx,nm.value));
+        nm.addEventListener("blur",()=>rename(idx,nm.value));
+      }
       card.querySelector(".hup").addEventListener("click",()=>hearts(idx,+1));
       card.querySelector(".hdown").addEventListener("click",()=>hearts(idx,-1));
       card.querySelector(".chip.q").addEventListener("click",()=>toggleCard(idx,"queen"));
@@ -260,6 +271,12 @@
       const isLead = anyScore && e.total===minTotal;
       c.classList.toggle("lead",isLead);
       c.querySelector(".lead-badge").classList.toggle("hidden",!isLead);
+      if(state.mode==="teams"){
+        const mns=c.querySelectorAll(".mn");
+        (e.members||[]).forEach((mv,si)=>{ const inp=mns[si]; if(inp && document.activeElement!==inp && inp.value!==(mv||"")) inp.value=(mv||""); });
+      } else {
+        const nm=c.querySelector(".nm"); if(nm && document.activeElement!==nm && nm.value!==e.name) nm.value=e.name;
+      }
     });
     // round bar
     $("roundNo").textContent=state.round;
@@ -275,8 +292,9 @@
     const busted=es.filter(e=>e.total>=LOSE_AT);
     if(busted.length){
       const winner=es.reduce((a,b)=>b.total<a.total?b:a);
+      const disp=(e)=>state.mode==="teams"?teamName(e):e.name;
       go.classList.remove("hidden");
-      go.innerHTML=`🏁 ${esc(busted.map(b=>b.name).join(", "))} hit ${LOSE_AT}+ — out!<small>🏆 ${esc(winner.name)} wins with ${winner.total} (lowest)</small>`;
+      go.innerHTML=`🏁 ${esc(busted.map(disp).join(", "))} hit ${LOSE_AT}+ — out!<small>🏆 ${esc(disp(winner))} wins with ${winner.total} (lowest)</small>`;
     } else go.classList.add("hidden");
   }
   function apply(ns,rebuild){
@@ -303,6 +321,11 @@
   async function rename(idx,name){ name=(name||"").trim(); if(!name){updateDynamic();return;}
     try{ posting=true; apply(await api({op:"rename",target:target(),index:idx,name}),false); online(true,"live"); }
     catch(e){ online(false); } finally{ posting=false; } }
+  async function member(idx,slot,name){ name=(name||"").trim();
+    try{ posting=true; apply(await api({op:"member",target:target(),index:idx,slot,name}),false); online(true,"live"); }
+    catch(e){ online(false); } finally{ posting=false; } }
+  const isEditing=()=>{ const a=document.activeElement; return !!(a&&a.classList&&(a.classList.contains("nm")||a.classList.contains("mn"))); };
+  const teamName=(e)=>{ const m=(e.members||[]).map(x=>(x||"").trim()).filter(Boolean); return m.length?m.join(" & "):e.name; };
   async function setMode(mode){ if(state&&state.mode===mode) return;
     try{ posting=true; apply(await api({op:"mode",mode}),true); online(true,"live"); }
     catch(e){ online(false); } finally{ posting=false; } }
@@ -330,17 +353,17 @@
   /* ---------- PNG export ---------- */
   function pickLeader(arr,key){ let b=null; arr.forEach(e=>{ if(e[key]>0&&(!b||e[key]>b[key])) b=e; }); return b; }
   function exportPNG(){
-    const es=entries().map((e,i)=>({...e,color:ACCENT[state.mode][i]}));
+    const es=entries().map((e,i)=>({...e,color:ACCENT[state.mode][i],dname:state.mode==="teams"?teamName(e):e.name}));
     const ranked=[...es].sort((a,b)=>a.total-b.total); // lowest first = winner
     const DPR=2,W=1080,padX=64,headerH=300,rowH=172;
     const awards=[];
-    if(ranked.length){ const w=ranked[0]; awards.push(["🏆",`Winner (lowest): ${w.name} — ${w.total}`]); }
+    if(ranked.length){ const w=ranked[0]; awards.push(["🏆",`Winner (lowest): ${w.dname} — ${w.total}`]); }
     const busted=es.filter(e=>e.total>=LOSE_AT);
-    busted.forEach(b=>awards.push(["🧨",`Busted at ${LOSE_AT}+: ${b.name} (${b.total})`]));
-    const q=pickLeader(es,"cumQueens"); if(q) awards.push(["👑",`Queen magnet: ${q.name} (${q.cumQueens}× Q♠)`]);
-    const t=pickLeader(es,"cumTens"); if(t) awards.push(["🔟",`Ten collector: ${t.name} (${t.cumTens}× 10♦)`]);
-    const h=pickLeader(es,"cumHearts"); if(h) awards.push(["💔",`Heart-eater: ${h.name} (${h.cumHearts}♥)`]);
-    if(ranked.length>1){ const last=ranked[ranked.length-1]; if(last.total!==ranked[0].total && !busted.length) awards.push(["🫠",`Wooden spoon: ${last.name} (${last.total})`]); }
+    busted.forEach(b=>awards.push(["🧨",`Busted at ${LOSE_AT}+: ${b.dname} (${b.total})`]));
+    const q=pickLeader(es,"cumQueens"); if(q) awards.push(["👑",`Queen magnet: ${q.dname} (${q.cumQueens}× Q♠)`]);
+    const t=pickLeader(es,"cumTens"); if(t) awards.push(["🔟",`Ten collector: ${t.dname} (${t.cumTens}× 10♦)`]);
+    const h=pickLeader(es,"cumHearts"); if(h) awards.push(["💔",`Heart-eater: ${h.dname} (${h.cumHearts}♥)`]);
+    if(ranked.length>1){ const last=ranked[ranked.length-1]; if(last.total!==ranked[0].total && !busted.length) awards.push(["🫠",`Wooden spoon: ${last.dname} (${last.total})`]); }
 
     const awardsH=90+awards.length*62+30, footerH=86;
     const H=headerH+es.length*rowH+awardsH+footerH;
@@ -366,7 +389,7 @@
       g.textAlign="center";
       if(i===0){ g.font=`44px ${EM}`; g.fillText("🏆",rx+70,ry+rh/2+16); }
       else { g.font=`800 46px ${F}`; g.fillStyle="#6f6796"; g.fillText(`${i+1}`,rx+70,ry+rh/2+16); }
-      g.textAlign="left"; g.fillStyle="#fff"; g.font=`800 44px ${F}`; g.fillText(clip(g,e.name,520),rx+130,ry+58);
+      g.textAlign="left"; g.fillStyle="#fff"; g.font=`800 44px ${F}`; g.fillText(clip(g,e.dname,520),rx+130,ry+58);
       g.font=`28px ${EM}`; g.fillText("👑",rx+130,ry+rh-32);
       g.fillStyle="#cdc6ea"; g.font=`700 28px ${F}`; g.fillText(`${e.cumQueens}`,rx+172,ry+rh-34);
       g.font=`28px ${EM}`; g.fillStyle="#fff"; g.fillText("🔟",rx+226,ry+rh-32);
@@ -392,9 +415,9 @@
     try{ apply(await api(),true); online(true,"live"); }
     catch(e){ state={pin:p,mode:"ffa",round:1,players:def(4,"Player"),teams:def(2,"Team")}; build(); online(false,"offline — retrying"); }
     if(timer) clearInterval(timer);
-    timer=setInterval(()=>{ if(!posting && document.activeElement?.className!=="nm") pull(); },2500);
+    timer=setInterval(()=>{ if(!posting && !isEditing()) pull(); },2500);
   }
-  function def(n,base){ return Array.from({length:n},(_,i)=>({name:`${base} ${i+1}`,total:0,hearts:0,queen:false,ten:false,cumHearts:0,cumQueens:0,cumTens:0})); }
+  function def(n,base){ return Array.from({length:n},(_,i)=>({name:`${base} ${i+1}`,members:["",""],total:0,hearts:0,queen:false,ten:false,cumHearts:0,cumQueens:0,cumTens:0})); }
   function switchSession(){ if(timer) clearInterval(timer); pin=null; state=null; app.classList.add("hidden"); gate.classList.remove("hidden");
     try{ history.replaceState(null,"",location.pathname+location.search); }catch{} $("gateErr").textContent=""; renderRecent();
     const last=localStorage.getItem(LS_LAST)||""; $("pinInput").value=last; $("pinInput").focus(); }

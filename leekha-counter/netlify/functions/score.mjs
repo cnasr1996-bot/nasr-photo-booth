@@ -5,8 +5,9 @@ const MAXNAME = 24;
 const PIN_RE = /^[A-Za-z0-9_-]{1,24}$/;
 const LOSE_AT = 101;
 
-const entry = (name) => ({
-  name, total: 0,
+const entry = (name, members = ["", ""]) => ({
+  name, members,                              // members: 2 player names (used in 2v2)
+  total: 0,
   hearts: 0, queen: false, ten: false,       // current round
   cumHearts: 0, cumQueens: 0, cumTens: 0,     // whole-game tallies
 });
@@ -14,7 +15,7 @@ const DEFAULT = () => ({
   mode: "ffa",
   round: 1,
   players: [entry("Player 1"), entry("Player 2"), entry("Player 3"), entry("Player 4")],
-  teams: [entry("Team 1"), entry("Team 2")],
+  teams: [entry("Team 1", ["Player 1", "Player 2"]), entry("Team 2", ["Player 3", "Player 4"])],
 });
 
 function store() { return getStore({ name: STORE_NAME, consistency: "strong" }); }
@@ -30,6 +31,9 @@ function normalize(v) {
     Array.isArray(arr) && arr.length === def.length
       ? arr.map((x, i) => ({
           name: String(x?.name ?? def[i].name).slice(0, MAXNAME) || def[i].name,
+          members: Array.isArray(x?.members)
+            ? [String(x.members[0] ?? "").slice(0, MAXNAME), String(x.members[1] ?? "").slice(0, MAXNAME)]
+            : (def[i].members ? [...def[i].members] : ["", ""]),
           total: int(x?.total),
           hearts: clamp(int(x?.hearts), 0, 13),
           queen: !!x?.queen,
@@ -99,6 +103,12 @@ export default async (req) => {
       case "rename": {
         const name = String(body.name || "").slice(0, MAXNAME).trim();
         if (list[i] && name) list[i].name = name;
+        break;
+      }
+      case "member": { // set one of a team's two player names
+        const slot = body.slot === 1 ? 1 : 0;
+        const nm = String(body.name || "").slice(0, MAXNAME).trim();
+        if (list[i]) { if (!Array.isArray(list[i].members)) list[i].members = ["", ""]; list[i].members[slot] = nm; }
         break;
       }
       case "mode":
