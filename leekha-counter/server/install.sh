@@ -29,7 +29,7 @@ NODE_BIN="$(command -v node)"; echo "node $("$NODE_BIN" -v) at $NODE_BIN"
 say "App files -> $APP_DIR"
 id leekha >/dev/null 2>&1 || useradd --system --no-create-home --shell /usr/sbin/nologin leekha
 mkdir -p "$APP_DIR/public" "$APP_DIR/data"
-install -m 0644 "$SRC/server.mjs" "$APP_DIR/server.mjs"
+install -m 0644 "$SRC/server.mjs" "$SRC/game.mjs" "$APP_DIR/"
 cp -a "$SRC/../public/." "$APP_DIR/public/"
 chown -R leekha:leekha "$APP_DIR/data"
 

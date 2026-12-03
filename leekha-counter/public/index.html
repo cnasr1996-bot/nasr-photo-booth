@@ -71,6 +71,11 @@
   .cb.on{background:#fff;color:#111;border-color:#fff;}
   .cb.t.on{color:var(--red);}
   .cb.on.dbl{box-shadow:0 0 0 2px var(--gold);}
+  .sel{appearance:none;-webkit-appearance:none;width:46px;height:36px;border-radius:10px;border:1px solid var(--line);background:#11231a;color:var(--red);font:inherit;font-weight:900;font-size:18px;text-align:center;text-align-last:center;padding:0;}
+  .sel.zero{color:var(--green);}
+  .who .pts.win{color:var(--green);font-weight:700;}
+  .tiers{color:var(--muted);font-size:13px;}
+  .tiers b{color:var(--text);}
   .dblrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0 12px;}
   .tog{background:transparent;border:1px solid var(--line);border-radius:12px;padding:10px 13px;font-size:14.5px;font-weight:600;color:var(--text);}
   .tog.on{background:var(--gold);color:#2a1d00;border-color:var(--gold);font-weight:800;}
@@ -147,7 +152,7 @@
   <!-- PIN GATE -->
   <section id="gate" class="hidden">
     <h1>Leekha <span class="h">♥</span></h1>
-    <div class="lead">Enter a PIN for your table. Everyone who opens the same PIN sees and edits the same game live. New PIN = new game.</div>
+    <div class="lead">Leekha or Chinese poker. Enter a PIN for your table — everyone who opens the same PIN sees and edits the same game live. New PIN = new game.</div>
     <input id="pinInput" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="24" placeholder="PIN" />
     <button class="btn primary" id="openBtn" style="width:100%;padding:15px;font-size:17px">Open table</button>
     <div class="err" id="gateErr"></div>
@@ -156,7 +161,7 @@
 
   <!-- APP -->
   <section id="app" class="hidden">
-    <h1>Leekha <span class="h">♥</span></h1>
+    <h1 id="appTitle">Leekha <span class="h">♥</span></h1>
     <div class="meta"><span class="dot" id="dot"></span><span id="metaTxt">Live</span></div>
     <div class="sess">PIN <b id="sessPin"></b> · <button id="shareBtn">share link</button> · <button id="switchBtn">switch table</button></div>
     <div class="actions">
@@ -175,6 +180,7 @@
       <div class="dblrow">
         <button class="tog" id="qdBtn">Q♠ doubled ×2</button>
         <button class="tog" id="tdBtn">10♦ doubled ×2</button>
+        <span class="tiers hidden" id="tierHint">1–4 <b>×1</b> · 5–9 <b>×2</b> · 10–12 <b>×3</b> · 13 <b>×4</b></span>
         <span class="left" id="leftTxt">13 hearts left</span>
       </div>
       <div class="btnrow">
@@ -184,7 +190,7 @@
     </div>
 
     <div class="panel">
-      <h2>Card tally</h2>
+      <h2 id="tallyTitle">Card tally</h2>
       <div id="tally"></div>
     </div>
 
@@ -203,12 +209,18 @@
 <div class="modal hidden" id="modal">
   <div class="sheet">
     <h2>Players &amp; rules</h2>
+    <div class="seg" id="gameSeg"><button data-v="leekha">Leekha ♥</button><button data-v="chinese">Chinese poker</button></div>
     <div class="seg" id="modeSeg"><button data-v="teams">Teams 2v2</button><button data-v="solo">Solo 1v1v1v1</button></div>
     <div class="hint" id="seatHint">Partners sit opposite each other: seats 1 &amp; 3 are Team 1, seats 2 &amp; 4 are Team 2. Enter names in seating order.</div>
     <div id="seats"></div>
     <div class="lbl">Play to</div>
     <div class="seg" id="tgtSeg"><button data-v="51">51</button><button data-v="101">101</button><button data-v="151">151</button></div>
-    <div class="rules">
+    <div class="rules" id="rulesChinese">
+      Winner (went out) = <b>0</b>. Everyone else: <b>cards left × multiplier</b><br>
+      1–4 cards ×1 · 5–9 ×2 · 10–12 ×3 · all 13 ×4 (= 52)<br>
+      <b>Lowest score wins.</b> Reaching the target = out.
+    </div>
+    <div class="rules" id="rulesLeekha">
       <b>♥</b> 1 each · <b>Q♠</b> 13 (26 doubled) · <b>10♦</b> 10 (20 doubled)<br>
       36 points per round · eat <b>everything</b> → +1 extra<br>
       <b>Lowest score wins.</b> Reaching the target = out. In teams, partners' scores add up.
@@ -241,10 +253,16 @@ function points(c){
     return p;
   });
 }
+const cmult = (n) => n>=13 ? 4 : n>=10 ? 3 : n>=5 ? 2 : 1;   // Chinese poker: cards left × this
+const cpoints = (left) => left.map(n=>n*cmult(n));
+const isChinese = () => S.game === "chinese";
+const gameLabel = () => isChinese() ? "Chinese poker" : "Leekha";
 function stats(){
-  const st = [0,1,2,3].map(()=>({ total:0, hearts:0, q:0, qx2:0, t:0, tx2:0, sweeps:0, cards:[] }));
+  const st = [0,1,2,3].map(()=>({ total:0, hearts:0, q:0, qx2:0, t:0, tx2:0, sweeps:0, cards:[], wins:0, frozen:0, left:0, maxHit:0 }));
   S.rounds.forEach(r=>{
-    r.pts.forEach((p,i)=>{ st[i].total += p; st[i].hearts += r.hearts[i]; });
+    r.pts.forEach((p,i)=>{ st[i].total += p; if(p>st[i].maxHit) st[i].maxHit = p; });
+    if(r.left){ r.left.forEach((n,i)=>{ st[i].left += n; if(n===0) st[i].wins++; if(n===13) st[i].frozen++; }); return; }
+    r.hearts.forEach((h,i)=>{ st[i].hearts += h; });
     if(r.q>=0){ st[r.q].q++; if(r.qd) st[r.q].qx2++; st[r.q].cards.push({k:"q",x2:r.qd}); }
     if(r.t>=0){ st[r.t].t++; if(r.td) st[r.t].tx2++; st[r.t].cards.push({k:"t",x2:r.td}); }
     [0,1,2,3].forEach(i=>{ if(r.hearts[i]===13 && r.q===i && r.t===i) st[i].sweeps++; });
@@ -253,7 +271,7 @@ function stats(){
 }
 const teamTotal = (st, ti) => TEAMS[ti].reduce((a,i)=>a+st[i].total, 0);
 const teamName = (ti) => TEAMS[ti].map(i=>S.names[i]).join(" + ");
-const isTeams = () => S.mode === "teams";
+const isTeams = () => S.mode === "teams" && !isChinese();
 
 /* ---------- network ---------- */
 async function call(body){
@@ -270,7 +288,7 @@ let localVer = 0;
 function apply({ seq, data }, keepCur){
   if(seq < appliedSeq) return;
   appliedSeq = seq;
-  if(keepCur && S) data.cur = S.cur;
+  if(keepCur && S){ data.cur = S.cur; data.cleft = S.cleft; }
   S = data; render(); online(true);
 }
 async function pull(){
@@ -284,9 +302,9 @@ function sendCurSoon(){
 }
 function sendCurNow(){
   clearTimeout(sendTimer); sendTimer = null;
-  const cur = JSON.parse(JSON.stringify(S.cur)), ver = localVer;
+  const body = isChinese() ? { op:"cleft", left:[...S.cleft] } : { op:"cur", cur:JSON.parse(JSON.stringify(S.cur)) }, ver = localVer;
   sending = sending.then(async ()=>{
-    try{ const r = await call({ op:"cur", cur }); apply(r, localVer > ver); }
+    try{ const r = await call(body); apply(r, localVer > ver); }
     catch(e){ online(false); toast("Couldn't sync — retrying"); }
   });
   return sending;
@@ -301,7 +319,9 @@ function bar(v){ const pct = Math.max(0, Math.min(1, v / S.target)); return `<di
 
 function render(){
   const st = stats(), c = S.cur, n = S.rounds.length;
-  $("metaTxt").textContent = `Live • ${isTeams()?"Teams":"Solo"} • to ${S.target} • ${n} round${n===1?"":"s"}`;
+  $("appTitle").innerHTML = isChinese() ? `Chinese <span class="h">🀄</span>` : `Leekha <span class="h">♥</span>`;
+  document.title = gameLabel();
+  $("metaTxt").textContent = `Live • ${isChinese()?"Chinese poker":isTeams()?"Teams":"Solo"} • to ${S.target} • ${n} round${n===1?"":"s"}`;
 
   // tiles
   let tiles = "", safeSet = new Set(), outSet = new Set();
@@ -338,29 +358,56 @@ function render(){
 
   // round entry
   $("roundTitle").textContent = `Round ${n+1}`;
-  const pts = points(c);
-  $("rows").innerHTML = [0,1,2,3].map(i=>{
-    const sweep = c.hearts[i]===13 && c.q===i && c.t===i;
-    return `<div class="row">
-      <div class="who"><div class="nm">${esc(S.names[i])}</div><div class="pts ${sweep?"hot":""}">${sweep?`${pts[i]} pts · ate everything 🍽️`:`${pts[i]} pts`}</div></div>
-      <div class="ctrl">
-        <button class="sq" data-a="h-" data-i="${i}" aria-label="fewer hearts">−</button>
-        <span class="hc">${c.hearts[i]}</span>
-        <button class="sq" data-a="h+" data-i="${i}" aria-label="more hearts">+</button>
-        <button class="cb q ${c.q===i?"on":""} ${c.q===i&&c.qd?"dbl":""}" data-a="q" data-i="${i}" aria-label="queen of spades"><b>Q</b><i>♠</i></button>
-        <button class="cb t ${c.t===i?"on":""} ${c.t===i&&c.td?"dbl":""}" data-a="t" data-i="${i}" aria-label="ten of diamonds"><b>10</b><i>♦</i></button>
-      </div></div>`;
-  }).join("");
-  $("qdBtn").classList.toggle("on", c.qd);
-  $("tdBtn").classList.toggle("on", c.td);
-  const left = 13 - c.hearts.reduce((a,b)=>a+b,0);
-  const lt = $("leftTxt");
-  lt.textContent = left===0 ? (c.q>=0 && c.t>=0 ? "All cards in ✓" : `Assign ${c.q<0?"Q♠":""}${c.q<0&&c.t<0?" & ":""}${c.t<0?"10♦":""}`) : `${left} heart${left===1?"":"s"} left`;
-  lt.className = "left " + (left===0 && c.q>=0 && c.t>=0 ? "ok" : "");
+  ["qdBtn","tdBtn"].forEach(id=>$(id).classList.toggle("hidden", isChinese()));
+  $("tierHint").classList.toggle("hidden", !isChinese());
+  const editingSel = document.activeElement && document.activeElement.matches && document.activeElement.matches("#rows select");
+  if(isChinese()){
+    const L = S.cleft, P = cpoints(L), zeros = L.filter(x=>x===0).length, anyIn = L.some(x=>x>0);
+    if(!editingSel) $("rows").innerHTML = [0,1,2,3].map(i=>{
+      const k = L[i], out = k===0 && anyIn;
+      const opts = Array.from({length:14},(_,v)=>`<option value="${v}" ${v===k?"selected":""}>${v}</option>`).join("");
+      return `<div class="row">
+        <div class="who"><div class="nm">${esc(S.names[i])}</div><div class="pts ${out?"win":k===13?"hot":""}">${out?"🏆 went out · 0 pts":k?`${k} card${k===1?"":"s"} × ${cmult(k)} = ${P[i]} pts`:"0 pts"}</div></div>
+        <div class="ctrl">
+          <button class="sq" data-a="c-" data-i="${i}" aria-label="fewer cards">−</button>
+          <select class="sel ${k===0?"zero":""}" data-i="${i}" aria-label="cards left">${opts}</select>
+          <button class="sq" data-a="c+" data-i="${i}" aria-label="more cards">+</button>
+        </div></div>`;
+    }).join("");
+    const lt = $("leftTxt");
+    lt.textContent = !anyIn ? "Cards left for each loser" : zeros===1 ? `${S.names[L.indexOf(0)]} went out ✓` : zeros===0 ? "Nobody at 0 — who went out?" : `${zeros} players at 0 cards`;
+    lt.className = "left " + (anyIn && zeros===1 ? "ok" : "");
+  } else {
+    const pts = points(c);
+    $("rows").innerHTML = [0,1,2,3].map(i=>{
+      const sweep = c.hearts[i]===13 && c.q===i && c.t===i;
+      return `<div class="row">
+        <div class="who"><div class="nm">${esc(S.names[i])}</div><div class="pts ${sweep?"hot":""}">${sweep?`${pts[i]} pts · ate everything 🍽️`:`${pts[i]} pts`}</div></div>
+        <div class="ctrl">
+          <button class="sq" data-a="h-" data-i="${i}" aria-label="fewer hearts">−</button>
+          <span class="hc">${c.hearts[i]}</span>
+          <button class="sq" data-a="h+" data-i="${i}" aria-label="more hearts">+</button>
+          <button class="cb q ${c.q===i?"on":""} ${c.q===i&&c.qd?"dbl":""}" data-a="q" data-i="${i}" aria-label="queen of spades"><b>Q</b><i>♠</i></button>
+          <button class="cb t ${c.t===i?"on":""} ${c.t===i&&c.td?"dbl":""}" data-a="t" data-i="${i}" aria-label="ten of diamonds"><b>10</b><i>♦</i></button>
+        </div></div>`;
+    }).join("");
+    $("qdBtn").classList.toggle("on", c.qd);
+    $("tdBtn").classList.toggle("on", c.td);
+    const left = 13 - c.hearts.reduce((a,b)=>a+b,0);
+    const lt = $("leftTxt");
+    lt.textContent = left===0 ? (c.q>=0 && c.t>=0 ? "All cards in ✓" : `Assign ${c.q<0?"Q♠":""}${c.q<0&&c.t<0?" & ":""}${c.t<0?"10♦":""}`) : `${left} heart${left===1?"":"s"} left`;
+    lt.className = "left " + (left===0 && c.q>=0 && c.t>=0 ? "ok" : "");
+  }
   $("undoBtn").disabled = n===0;
 
-  // tally
-  $("tally").innerHTML = [0,1,2,3].map(i=>{
+  // tally / stats
+  $("tallyTitle").textContent = isChinese() ? "Hand stats" : "Card tally";
+  if(isChinese()) $("tally").innerHTML = [0,1,2,3].map(i=>{
+    const x = st[i];
+    return `<div class="tc"><div class="top"><span class="nm">${esc(S.names[i])}</span><span class="hearts">🏆 ${x.wins} win${x.wins===1?"":"s"}</span></div>
+      <div class="sub">${cquip(x)}</div><div class="sub" style="margin:0">Cards stuck: ${x.left}${x.frozen?` · held all 13: ${x.frozen}×`:""}${x.maxHit?` · worst round: ${x.maxHit}`:""}</div></div>`;
+  }).join("");
+  else $("tally").innerHTML = [0,1,2,3].map(i=>{
     const x = st[i];
     const cards = [...x.cards].sort((a,b)=> (a.k===b.k ? 0 : a.k==="q" ? -1 : 1)).map(k => k.k==="q" ? `<span class="mc ${k.x2?"x2":""}"><b>Q</b><i>♠</i></span>` : `<span class="mc t ${k.x2?"x2":""}"><b>10</b><i>♦</i></span>`).join("");
     return `<div class="tc"><div class="top"><span class="nm">${esc(S.names[i])}</span><span class="hearts"><span>♥</span> ${x.hearts}</span></div>
@@ -372,6 +419,7 @@ function render(){
   else {
     const head = `<thead><tr><th>#</th>${S.names.map(x=>`<th>${esc(x)}</th>`).join("")}</tr></thead>`;
     const body = S.rounds.map((r,ri)=>({r,ri})).reverse().map(({r,ri})=>`<tr><td>${ri+1}</td>${[0,1,2,3].map(i=>{
+      if(r.left){ const k = r.left[i]; return `<td>${r.pts[i]}<small>${k===0?"🏆":k+" left"}</small></td>`; }
       const tags = [r.q===i?`Q♠${r.qd?"×2":""}`:"", r.t===i?`<span class="r">10♦</span>${r.td?"×2":""}`:""].filter(Boolean).join(" ");
       return `<td>${r.pts[i]}${tags?`<small>${tags}</small>`:""}</td>`; }).join("")}</tr>`).join("");
     const foot = `<tfoot><tr><td>Total</td>${st.map(x=>`<td>${x.total}</td>`).join("")}</tr></tfoot>`;
@@ -379,6 +427,14 @@ function render(){
   }
 }
 
+function cquip(x){
+  const n = S.rounds.length;
+  if(!n) return "Fresh hands";
+  if(x.frozen) return `Held all 13 ${x.frozen>1?x.frozen+"× ":""}🥶 — didn't play a card`;
+  if(x.wins >= Math.max(2, Math.ceil(n/2))) return "Card shark 🦈";
+  if(x.wins) return "Knows how to finish";
+  return "Still waiting for a win 😬";
+}
 function quip(x){
   const bad = x.q + x.t;
   if(x.sweeps) return `Ate everything ${x.sweeps>1?x.sweeps+"× ":""}🍽️ — greedy`;
@@ -397,13 +453,25 @@ $("rows").addEventListener("click", (e)=>{
   if(a==="h-"){ if(c.hearts[i]===0) return; c.hearts[i]--; }
   if(a==="q"){ c.q = c.q===i ? -1 : i; if(c.q<0) c.qd=false; }
   if(a==="t"){ c.t = c.t===i ? -1 : i; if(c.t<0) c.td=false; }
+  if(a==="c+"){ if(S.cleft[i]>=13) return; S.cleft[i]++; }
+  if(a==="c-"){ if(S.cleft[i]===0) return; S.cleft[i]--; }
   if(navigator.vibrate) navigator.vibrate(8);
   render(); sendCurSoon();
 });
+$("rows").addEventListener("change", (e)=>{
+  const sel = e.target.closest("select[data-i]"); if(!sel) return;
+  S.cleft[+sel.dataset.i] = +sel.value; sel.blur(); render(); sendCurSoon();
+});
 $("qdBtn").onclick = ()=>{ S.cur.qd = !S.cur.qd; render(); sendCurSoon(); };
 $("tdBtn").onclick = ()=>{ S.cur.td = !S.cur.td; render(); sendCurSoon(); };
-$("clearBtn").onclick = ()=>{ S.cur = blankCur(); render(); sendCurSoon(); };
+$("clearBtn").onclick = ()=>{ if(isChinese()) S.cleft = [0,0,0,0]; else S.cur = blankCur(); render(); sendCurSoon(); };
 $("saveBtn").onclick = async ()=>{
+  if(isChinese()){
+    const L = S.cleft, zeros = L.filter(x=>x===0).length;
+    if(L.every(x=>x===0)){ toast("Enter cards left for the losers"); return; }
+    if(zeros!==1 && !confirm(zeros===0 ? "Nobody has 0 cards — nobody went out. Save anyway?" : `${zeros} players have 0 cards. Save anyway?`)) return;
+    await op({ op:"save" }, `Round ${S.rounds.length+1} saved`); return;
+  }
   const c = S.cur, left = 13 - c.hearts.reduce((a,b)=>a+b,0);
   if(points(c).every(p=>p===0)){ toast("Nothing entered for this round"); return; }
   if(left>0 || c.q<0 || c.t<0){
@@ -417,7 +485,7 @@ $("undoBtn").onclick = ()=>{ if(!S.rounds.length) return; if(confirm(`Undo round
 $("newBtn").onclick = ()=>{ if(confirm("Start a new game? Scores and rounds are cleared; names stay.")) op({ op:"new" }, "New game"); };
 $("copyBtn").onclick = async ()=>{
   const st = stats();
-  let txt = `Leekha — ${S.rounds.length} rounds (to ${S.target})\n` + [0,1,2,3].map(i=>`${S.names[i]}: ${st[i].total}`).join("\n");
+  let txt = `${gameLabel()} — ${S.rounds.length} rounds (to ${S.target})\n` + [0,1,2,3].map(i=>`${S.names[i]}: ${st[i].total}`).join("\n");
   if(isTeams()) txt += `\nTeam 1 (${teamName(0)}): ${teamTotal(st,0)}\nTeam 2 (${teamName(1)}): ${teamTotal(st,1)}`;
   try{ await navigator.clipboard.writeText(txt); toast("Scores copied"); }catch{ prompt("Copy scores:", txt); }
 };
@@ -425,21 +493,31 @@ $("copyBtn").onclick = async ()=>{
 /* ---------- players & rules ---------- */
 let draft = null;
 function openSetup(){
-  draft = { mode:S.mode, target:S.target, names:[...S.names] };
+  draft = { game:S.game, mode:S.mode, target:S.target, names:[...S.names] };
   renderSetup(); $("modal").classList.remove("hidden");
 }
 function renderSetup(){
+  const ch = draft.game==="chinese", tm = draft.mode==="teams" && !ch;
+  document.querySelectorAll("#gameSeg button").forEach(b=>b.classList.toggle("on", b.dataset.v===draft.game));
   document.querySelectorAll("#modeSeg button").forEach(b=>b.classList.toggle("on", b.dataset.v===draft.mode));
+  $("modeSeg").classList.toggle("hidden", ch);
+  $("rulesChinese").classList.toggle("hidden", !ch);
+  $("rulesLeekha").classList.toggle("hidden", ch);
   document.querySelectorAll("#tgtSeg button").forEach(b=>b.classList.toggle("on", +b.dataset.v===draft.target));
-  $("seatHint").classList.toggle("hidden", draft.mode!=="teams");
-  $("seats").innerHTML = [0,1,2,3].map(i=>`<label class="seat"><span>${draft.mode==="teams"?`Seat ${i+1} <em>T${TEAMS[0].includes(i)?1:2}</em>`:`Player ${i+1}`}</span><input data-i="${i}" maxlength="24" value="${esc(draft.names[i])}" placeholder="Name" /></label>`).join("");
+  $("seatHint").classList.toggle("hidden", !tm);
+  $("seats").innerHTML = [0,1,2,3].map(i=>`<label class="seat"><span>${tm?`Seat ${i+1} <em>T${TEAMS[0].includes(i)?1:2}</em>`:`Player ${i+1}`}</span><input data-i="${i}" maxlength="24" value="${esc(draft.names[i])}" placeholder="Name" /></label>`).join("");
 }
 $("seats").addEventListener("input", (e)=>{ const inp = e.target.closest("input[data-i]"); if(inp) draft.names[+inp.dataset.i] = inp.value; });
 $("seats").addEventListener("focusin", (e)=>{ const inp = e.target.closest("input[data-i]"); if(inp && /^Player \d$/.test(inp.value)) inp.select(); });
+$("gameSeg").onclick = (e)=>{ const b=e.target.closest("button"); if(!b) return; draft.game=b.dataset.v; renderSetup(); };
 $("modeSeg").onclick = (e)=>{ const b=e.target.closest("button"); if(!b) return; draft.mode=b.dataset.v; renderSetup(); };
 $("tgtSeg").onclick = (e)=>{ const b=e.target.closest("button"); if(!b) return; draft.target=+b.dataset.v; renderSetup(); };
 $("mCancel").onclick = ()=> $("modal").classList.add("hidden");
-$("mSave").onclick = async ()=>{ $("modal").classList.add("hidden"); await op({ op:"setup", names:draft.names.map(s=>s.trim()), mode:draft.mode, target:draft.target }, "Saved"); };
+$("mSave").onclick = async ()=>{
+  if(draft.game!==S.game && S.rounds.length && !confirm(`Switching to ${draft.game==="chinese"?"Chinese poker":"Leekha"} clears this table's scores. Continue?`)) return;
+  $("modal").classList.add("hidden");
+  await op({ op:"setup", names:draft.names.map(s=>s.trim()), mode:draft.mode, target:draft.target, game:draft.game }, "Saved");
+};
 $("modal").addEventListener("click", (e)=>{ if(e.target.id==="modal") $("modal").classList.add("hidden"); });
 $("rulesBtn").onclick = openSetup;
 
@@ -453,18 +531,25 @@ function exportPNG(){
   // standings rows
   let rows;
   if(isTeams()) rows = [0,1].map(ti=>({ label:`Team ${ti+1}`, sub:TEAMS[ti].map(i=>`${S.names[i]} ${st[i].total}`).join("  ·  "), total:teamTotal(st,ti) }));
-  else rows = [0,1,2,3].map(i=>({ label:S.names[i], sub:`♥ ${st[i].hearts}  ·  Q♠ ${st[i].q}  ·  10♦ ${st[i].t}`, total:st[i].total }));
+  else rows = [0,1,2,3].map(i=>({ label:S.names[i], sub: isChinese() ? `🏆 ${st[i].wins} win${st[i].wins===1?"":"s"}  ·  ${st[i].left} cards stuck` : `♥ ${st[i].hearts}  ·  Q♠ ${st[i].q}  ·  10♦ ${st[i].t}`, total:st[i].total }));
   rows.sort((a,b)=>a.total-b.total);
 
   // awards
   const lead = (key) => { let b=-1; st.forEach((x,i)=>{ if(x[key]>0 && (b<0 || x[key]>st[b][key])) b=i; }); return b; };
   const aw = [];
   aw.push(["🏆", `Winner: ${rows[0].label}${isTeams()?` (${teamName(TEAMS.findIndex((_,ti)=>`Team ${ti+1}`===rows[0].label))})`:""} — ${rows[0].total}`]);
-  const qi = lead("q"); if(qi>=0) aw.push(["👑", `Queen magnet: ${S.names[qi]} (${st[qi].q}× Q♠${st[qi].qx2?`, ${st[qi].qx2} doubled`:""})`]);
-  const ti = lead("t"); if(ti>=0) aw.push(["🔟", `Ten collector: ${S.names[ti]} (${st[ti].t}× 10♦${st[ti].tx2?`, ${st[ti].tx2} doubled`:""})`]);
+  let qi=-1, ti=-1;
+  if(isChinese()){
+    const wi = lead("wins"); if(wi>=0 && st.filter(x=>x.wins===st[wi].wins).length===1) aw.push(["🦈", `Card shark: ${S.names[wi]} (${st[wi].wins} win${st[wi].wins===1?"":"s"})`]);
+    st.forEach((x,i)=>{ if(x.frozen) aw.push(["🥶", `Held all 13: ${S.names[i]}${x.frozen>1?` ×${x.frozen}`:""}`]); });
+    const hit = lead("maxHit"); if(hit>=0) aw.push(["💥", `Biggest hit: ${S.names[hit]} (${st[hit].maxHit} in one round)`]);
+  } else {
+  qi = lead("q"); if(qi>=0) aw.push(["👑", `Queen magnet: ${S.names[qi]} (${st[qi].q}× Q♠${st[qi].qx2?`, ${st[qi].qx2} doubled`:""})`]);
+  ti = lead("t"); if(ti>=0) aw.push(["🔟", `Ten collector: ${S.names[ti]} (${st[ti].t}× 10♦${st[ti].tx2?`, ${st[ti].tx2} doubled`:""})`]);
   const hi = lead("hearts"); if(hi>=0) aw.push(["💔", `Heart-eater: ${S.names[hi]} (${st[hi].hearts} ♥)`]);
   st.forEach((x,i)=>{ if(x.sweeps) aw.push(["🍽️", `Ate everything: ${S.names[i]}${x.sweeps>1?` ×${x.sweeps}`:""}`]); });
   const clean = st.findIndex(x=>x.q+x.t===0); if(clean>=0 && (qi>=0||ti>=0)) aw.push(["😇", `Cleanest hands: ${S.names[clean]}`]);
+  }
   const worst = st.map((x,i)=>[x.total,i]).sort((a,b)=>b[0]-a[0])[0];
   if(S.rounds.length && worst[0]>0) aw.push([worst[0]>=S.target?"🧨":"🫠", `${worst[0]>=S.target?"Busted":"Wooden spoon"}: ${S.names[worst[1]]} (${worst[0]})`]);
 
@@ -475,11 +560,11 @@ function exportPNG(){
   const bg = g.createLinearGradient(0,0,0,H); bg.addColorStop(0,"#11311f"); bg.addColorStop(1,"#0a1d14"); g.fillStyle = bg; g.fillRect(0,0,W,H);
   const rr = (x,y,w,h,r)=>{ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); };
 
-  g.textAlign="left"; g.fillStyle="#f1f5f2"; g.font=`900 76px ${F}`; g.fillText("Leekha", pad, 120);
-  const lw = g.measureText("Leekha ").width; g.fillStyle="#ef4b4f"; g.fillText("♥", pad+lw, 120);
+  g.textAlign="left"; g.fillStyle="#f1f5f2"; g.font=`900 76px ${F}`; g.fillText(gameLabel(), pad, 120);
+  if(!isChinese()){ const lw = g.measureText("Leekha ").width; g.fillStyle="#ef4b4f"; g.fillText("♥", pad+lw, 120); }
   g.fillStyle="#9bb3a5"; g.font=`600 30px ${F}`;
   const dt = new Date().toLocaleDateString(undefined,{ year:"numeric", month:"short", day:"numeric" });
-  g.fillText(`${isTeams()?"Teams":"Solo"} • to ${S.target} • ${S.rounds.length} rounds • ${dt}`, pad, 172);
+  g.fillText(`${isChinese()?"4 players":isTeams()?"Teams":"Solo"} • to ${S.target} • ${S.rounds.length} rounds • ${dt}`, pad, 172);
   g.strokeStyle="rgba(255,255,255,.1)"; g.lineWidth=2; g.beginPath(); g.moveTo(pad,212); g.lineTo(W-pad,212); g.stroke();
 
   let y = headerH;
@@ -501,8 +586,8 @@ function exportPNG(){
   g.textAlign="center"; g.fillStyle="#5f7a6b"; g.font=`700 24px ${F}`; g.fillText("leekha.charbelnasr.com", W/2, H-36);
 
   cv.toBlob((blob)=>{
-    const file = new File([blob], `leekha-${pin}-${new Date().toISOString().slice(0,10)}.png`, { type:"image/png" });
-    if(navigator.canShare && navigator.canShare({ files:[file] })){ navigator.share({ files:[file], title:"Leekha results" }).catch(()=>download(file)); }
+    const file = new File([blob], `${isChinese()?"chinese":"leekha"}-${pin}-${new Date().toISOString().slice(0,10)}.png`, { type:"image/png" });
+    if(navigator.canShare && navigator.canShare({ files:[file] })){ navigator.share({ files:[file], title:`${gameLabel()} results` }).catch(()=>download(file)); }
     else download(file);
   }, "image/png");
 }
